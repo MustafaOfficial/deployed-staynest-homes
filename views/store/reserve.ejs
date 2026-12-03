@@ -1,0 +1,42 @@
+<%- include('../partials/head') %>
+
+    <body class="bg-slate-50 min-h-screen text-slate-800 antialiased">
+        <%- include('../partials/nav') %>
+
+            <main class="max-w-xl mx-auto px-4 py-10">
+                <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-100">
+                    <a href="/home/<%= home._id %>"
+                        class="inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-slate-800 mb-4">
+                        &larr; Back to Home
+                    </a>
+
+                    <h1 class="text-2xl font-extrabold text-slate-900 mb-1">Reserve <%= home.name %></h1>
+                    <p class="text-sm text-slate-500 mb-6"><%= home.location %> &middot; $<%= home.price %> / night</p>
+
+                    <div class="flex items-center gap-4 p-4 rounded-xl bg-slate-50 border border-slate-100 mb-6">
+                        <img src="<%= home.photoUrl %>" alt="<%= home.name %>"
+                            class="w-20 h-20 rounded-xl object-cover shrink-0"
+                            onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=800&q=80';">
+                        <div>
+                            <h2 class="font-bold text-slate-900"><%= home.name %></h2>
+                            <p class="text-xs text-slate-500 mt-0.5"><%= home.location %></p>
+                            <p class="text-sm font-bold text-rose-600 mt-1">$<%= home.price %> / night</p>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-3">
+                        <a href="/bookings"
+                            class="flex-1 text-center py-2.5 px-4 rounded-xl font-semibold text-white bg-rose-600 hover:bg-rose-700 transition">
+                            View Bookings
+                        </a>
+                        <a href="/home"
+                            class="py-2.5 px-4 rounded-xl font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
+                            Browse More
+                        </a>
+                    </div>
+                </div>
+            </main>
+    </body>
+
+    </html>
+

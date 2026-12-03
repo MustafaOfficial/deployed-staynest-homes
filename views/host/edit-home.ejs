@@ -1,0 +1,98 @@
+<%- include('../partials/head') %>
+
+
+    <body class="bg-slate-50 min-h-screen text-slate-800 antialiased">
+        <!-- Header -->
+        <%- include('../partials/nav') %>
+
+
+            <!-- Main Content -->
+            <main class="max-w-lg mx-auto px-4 py-10">
+                <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-100">
+                    <h2 class="text-2xl font-extrabold text-slate-900 mb-1">
+                        <%=editing? "Edit" :"Register"%> Your Home
+                    </h2>
+
+                    <form action="/host/<%=editing?'edit-home':'add-home'%>" method="POST" class="flex flex-col gap-4"
+                        enctype="multipart/form-data">
+                        <input type="text" name="name" id="name" value="<%=editing?home.name:''%>"
+                            placeholder="Enter home name"
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-400 focus:border-transparent transition">
+                        <input type="text" name="price" id="price" value="<%=editing?home.price:''%>"
+                            placeholder="Enter home Price"
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-400 focus:border-transparent transition">
+                        <input type="text" name="location" id="location" value="<%=editing?home.location:''%>"
+                            placeholder="Enter home location"
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-400 focus:border-transparent transition">
+                        <%const hasPhoto=editing && home.photoUrl%>
+
+                            <input type="file" accept="image/jpg, image/png, image/jpeg" name="photoUrl" id="photoUrl"
+                                class="<%= hasPhoto ? 'hidden' : 'w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-400 focus:border-transparent transition' %>">
+
+                            <!-- ADDED: small square preview with Replace / Delete buttons -->
+                            <%if(hasPhoto){%>
+                                <div class="flex items-center gap-4">
+                                    <img id="photoPreview" src="<%= home.photoUrl%>" alt="Current Photo"
+                                        class="w-24 h-24 rounded-xl object-cover border border-slate-200 transition">
+                                    <div>
+                                        <!-- type="button" so these don't submit the form -->
+                                        <button type="button" id="replaceBtn"
+                                            class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">Replace</button>
+
+                                        <button type="button" id="deleteBtn"
+                                            class="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition">Delete</button>
+                                    </div>
+                                    <!-- the controller checks req.body.removePhoto === "on" -->
+                                    <input type="hidden" name="removePhoto" id="removePhoto" value="">
+                                </div>
+                                <script>
+                                    const fileInput = document.getElementById("photoUrl");
+                                    const preview = document.getElementById("photoPreview");
+                                    const removeInput = document.getElementById("removePhoto");
+                                    const deleteBtn = document.getElementById("deleteBtn");
+                                    const originalSrc = preview.src; // remember the saved photo
+
+                                    // Replace: open the hidden file picker
+                                    document.getElementById("replaceBtn").addEventListener("click", () => fileInput.click());
+
+                                    // When a new file is chosen: preview it and cancel any pending delete
+                                    fileInput.addEventListener("change", () => {
+                                        const file = fileInput.files[0];
+                                        if (!file) return;
+                                        preview.src = URL.createObjectURL(file);
+                                        preview.classList.remove("opacity-30");
+                                        removeInput.value = "";
+                                        deleteBtn.textContent = "Delete";
+                                    });
+
+                                    // Delete: toggles "mark for removal" (acts as Undo on the second click)
+                                    deleteBtn.addEventListener("click", () => {
+                                        const marking = removeInput.value !== "on";
+                                        if (marking) {
+                                            removeInput.value = "on";
+                                            fileInput.value = "";        // drop any newly chosen file
+                                            preview.src = originalSrc;   // show the saved photo again, dimmed
+                                            preview.classList.add("opacity-30");
+                                            deleteBtn.textContent = "Undo";
+                                        } else {
+                                            removeInput.value = "";
+                                            preview.classList.remove("opacity-30");
+                                            deleteBtn.textContent = "Delete";
+                                        }
+                                    });
+                                </script>
+                                <%}%>
+                                    <textarea name="description" id="description" placeholder="Describe your home"
+                                        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-400 focus:border-transparent transition"><%=editing?home.description:''%></textarea>
+                                    <%- editing ? `<input type='hidden' name='id' value='${home._id}'>` : '' %>
+
+
+                                        <input type="submit" value="<%=editing?'Update Home':'Add Home'%>"
+                                            class="w-full py-2.5 rounded-xl font-semibold text-white bg-rose-600 hover:bg-rose-700 active:scale-95 transition-all duration-150 cursor-pointer shadow-md shadow-rose-600/20">
+
+                    </form>
+                </div>
+            </main>
+    </body>
+
+    </html>

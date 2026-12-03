@@ -1,0 +1,182 @@
+<%- include('../partials/head') %>
+
+    <body class="bg-slate-50 min-h-screen text-slate-800 antialiased">
+        <!-- Header -->
+        <%- include('../partials/nav') %>
+
+            <!-- Main Content -->
+            <main class="max-w-lg mx-auto px-4 py-6">
+                <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100">
+                    <h2 class="text-xl font-extrabold text-slate-900 mb-0.5">
+                        Sign Up
+                    </h2>
+                    <p class="text-sm text-slate-500 mb-4">Create your StayNest Homes account</p>
+
+                    <form action="/signup" method="POST" class="flex flex-col gap-3">
+
+                        <!-- Server Error -->
+                        <% if (locals.serverError) { %>
+                            <p class="text-sm text-red-500 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
+                                <%= serverError %>
+                            </p>
+                            <% } %>
+                                <!-- locals.serverError is used instead of plain serverError because your other renders (getSignup and the validation-failure one) don’t pass it. Referencing an undefined variable directly would throw a ReferenceError in EJS, while locals. just returns undefined there. That means you don’t need to touch those other renders. -->
+
+                                <!-- First Name & Last Name -->
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label for="firstName"
+                                            class="block text-xs font-medium text-slate-700 mb-1">First
+                                            Name</label>
+                                        <div class="relative">
+                                            <span
+                                                class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">&#128100;</span>
+                                            <input type="text" id="firstName" name="firstName" placeholder="John"
+                                                value="<%= oldInput.firstName || '' %>"
+                                                class="w-full pl-8 pr-3 py-2 rounded-xl border <%= errors.find(e => e.path === 'firstName') ? 'border-red-400' : 'border-slate-200' %> bg-slate-50 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-400 focus:border-transparent transition">
+                                        </div>
+                                        <% const firstNameErrors=errors.filter(e=> e.path === 'firstName'); %>
+                                            <% firstNameErrors.forEach(e=> { %>
+                                                <p class="text-xs text-red-500 mt-1">
+                                                    <%= e.msg %>
+                                                </p>
+                                                <% }) %>
+                                    </div>
+                                    <div>
+                                        <label for="lastName" class="block text-xs font-medium text-slate-700 mb-1">Last
+                                            Name</label>
+                                        <div class="relative">
+                                            <span
+                                                class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">&#128100;</span>
+                                            <input type="text" id="lastName" name="lastName" placeholder="Doe"
+                                                value="<%= oldInput.lastName || '' %>"
+                                                class="w-full pl-8 pr-3 py-2 rounded-xl border <%= errors.find(e => e.path === 'lastName') ? 'border-red-400' : 'border-slate-200' %> bg-slate-50 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-400 focus:border-transparent transition">
+                                        </div>
+                                        <% const lastNameErrors=errors.filter(e=> e.path === 'lastName'); %>
+                                            <% lastNameErrors.forEach(e=> { %>
+                                                <p class="text-xs text-red-500 mt-1">
+                                                    <%= e.msg %>
+                                                </p>
+                                                <% }) %>
+                                    </div>
+                                </div>
+
+                                <!-- Email Address -->
+                                <div>
+                                    <label for="email" class="block text-xs font-medium text-slate-700 mb-1">Email
+                                        Address</label>
+                                    <div class="relative">
+                                        <span
+                                            class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">&#9993;</span>
+                                        <input type="email" id="email" name="email" placeholder="your.email@example.com"
+                                            value="<%= oldInput.email || '' %>"
+                                            class="w-full pl-8 pr-3 py-2 rounded-xl border <%= errors.find(e => e.path === 'email') ? 'border-red-400' : 'border-slate-200' %> bg-slate-50 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-400 focus:border-transparent transition">
+                                    </div>
+                                    <% const emailErrors=errors.filter(e=> e.path === 'email'); %>
+                                        <% emailErrors.forEach(e=> { %>
+                                            <p class="text-xs text-red-500 mt-1">
+                                                <%= e.msg %>
+                                            </p>
+                                            <% }) %>
+                                </div>
+
+                                <!-- Password & Confirm Password -->
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label for="password"
+                                            class="block text-xs font-medium text-slate-700 mb-1">Password</label>
+                                        <div class="relative">
+                                            <span
+                                                class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">&#128274;</span>
+                                            <input type="text" id="password" name="password" placeholder="Password"
+                                                pattern="\S+" title="Password must not contain spaces"
+                                                class="w-full pl-8 pr-3 py-2 rounded-xl border <%= errors.find(e => e.path === 'password') ? 'border-red-400' : 'border-slate-200' %> bg-slate-50 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-400 focus:border-transparent transition">
+                                        </div>
+                                        <% const passwordErrors=errors.filter(e=> e.path === 'password'); %>
+                                            <% passwordErrors.forEach(e=> { %>
+                                                <p class="text-xs text-red-500 mt-1">
+                                                    <%= e.msg %>
+                                                </p>
+                                                <% }) %>
+                                    </div>
+                                    <div>
+                                        <label for="confirmPassword"
+                                            class="block text-xs font-medium text-slate-700 mb-1">Confirm
+                                            Password</label>
+                                        <div class="relative">
+                                            <span
+                                                class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">&#128274;</span>
+                                            <input type="text" id="confirmPassword" name="confirmPassword" pattern="\S+"
+                                                title="Password must not contain spaces" placeholder="Confirm"
+                                                class="w-full pl-8 pr-3 py-2 rounded-xl border <%= errors.find(e => e.path === 'confirmPassword') ? 'border-red-400' : 'border-slate-200' %> bg-slate-50 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-400 focus:border-transparent transition">
+                                        </div>
+                                        <% const confirmErrors=errors.filter(e=> e.path === 'confirmPassword'); %>
+                                            <% confirmErrors.forEach(e=> { %>
+                                                <p class="text-xs text-red-500 mt-1">
+                                                    <%= e.msg %>
+                                                </p>
+                                                <% }) %>
+                                    </div>
+                                </div>
+
+                                <!-- Role Selection -->
+                                <div>
+                                    <div class="flex items-center gap-4">
+                                        <span class="text-xs font-medium text-slate-700">Register as:</span>
+                                        <label class="flex items-center gap-1.5 cursor-pointer">
+                                            <input type="radio" name="role" value="guest" <%=(oldInput.role==='guest' ||
+                                                !oldInput.role) ? 'checked' : '' %>
+                                            class="w-3.5 h-3.5 text-rose-600 focus:ring-rose-500 border-slate-300">
+                                            <span class="text-xs text-slate-700">Guest</span>
+                                        </label>
+                                        <label class="flex items-center gap-1.5 cursor-pointer">
+                                            <input type="radio" name="role" value="host" <%=oldInput.role==='host'
+                                                ? 'checked' : '' %>
+                                            class="w-3.5 h-3.5 text-rose-600 focus:ring-rose-500 border-slate-300">
+                                            <span class="text-xs text-slate-700">Host</span>
+                                        </label>
+                                    </div>
+                                    <% const roleErrors=errors.filter(e=> e.path === 'role'); %>
+                                        <% roleErrors.forEach(e=> { %>
+                                            <p class="text-xs text-red-500 mt-1">
+                                                <%= e.msg %>
+                                            </p>
+                                            <% }) %>
+                                </div>
+
+                                <!-- Terms & Conditions -->
+                                <div>
+                                    <div class="flex items-center gap-1.5">
+                                        <input type="checkbox" id="terms" name="terms" value="yes" <%=oldInput.terms
+                                            ? 'checked' : '' %>
+                                        class="w-3.5 h-3.5 text-rose-600 focus:ring-rose-500 border-slate-300 rounded">
+                                        <label for="terms" class="text-xs text-slate-600">
+                                            I agree to the <a href="#"
+                                                class="text-rose-600 underline hover:text-rose-700">terms
+                                                and conditions</a>
+                                        </label>
+                                    </div>
+                                    <% const termsErrors=errors.filter(e=> e.path === 'terms'); %>
+                                        <% termsErrors.forEach(e=> { %>
+                                            <p class="text-xs text-red-500 mt-1">
+                                                <%= e.msg %>
+                                            </p>
+                                            <% }) %>
+                                </div>
+
+                                <!-- Register Button -->
+                                <input type="submit" value="Register →"
+                                    class="w-full py-2 rounded-xl font-semibold text-white bg-rose-600 hover:bg-rose-700 active:scale-95 transition-all duration-150 cursor-pointer shadow-md shadow-rose-600/20">
+
+                    </form>
+
+                    <!-- Already have account -->
+                    <p class="text-center text-xs text-slate-500 mt-4">
+                        Already have an account?
+                        <a href="/login" class="text-rose-600 font-semibold hover:underline">Login</a>
+                    </p>
+                </div>
+            </main>
+    </body>
+
+    </html>
