@@ -200,7 +200,7 @@ mongoose
   .then(() => {
     console.log("Connected to MongoDB via Mongoose");
     app.listen(PORT, () => {
-      console.log(`Server is listening on port ${PORT}`);
+      console.log(`Server is listening on http://localhost:${PORT}`);
     });
   })
   .catch((err) => {
