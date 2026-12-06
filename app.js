@@ -17,6 +17,8 @@ const hostRouter = require("./routes/hostRouter");
 const notFoundRouter = require("./routes/notFoundRouter");
 const rootPath = require("./utils/rootPathUtil");
 const authRouter = require("./routes/authRouter");
+// JSON API routers (mounted under /api/* alongside the old EJS routes)
+const authApiRouter = require("./routes/api/authApiRouter");
 const { default: mongoose } = require("mongoose");
 
 const MONGO_URL = process.env.MONGO_URL;
@@ -45,6 +47,7 @@ app.use("/uploads", express.static(uploadDir));
 
 // app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
 
 const randomString = (length) => {
   const characters = "abcdefghijklmnopqrstuvwxyz";
@@ -132,6 +135,13 @@ app.use((req, res, next) => {
 const publicPaths = ["/", "/home", "/login", "/signup"];
 
 app.use((req, res, next) => {
+  // Let all /api requests bypass this old EJS redirect guard.
+  // Redirecting to /login is meant for browser page loads, not fetch() calls;
+  // API routes will handle authentication themselves by returning JSON 401/403 errors.
+  if (req.path.startsWith("/api")) {
+    return next();
+  }
+
   const isPublic = publicPaths.some(
     (p) => req.path === p || (p !== "/" && req.path.startsWith(p + "/")),
   );
@@ -153,6 +163,9 @@ const requireHost = (req, res, next) => {
   }
   next();
 };
+
+// JSON API routes (mounted before the old EJS routers and 404 handler)
+app.use("/api/auth", authApiRouter);
 
 app.use(storeRouter);
 app.use("/host", requireHost, hostRouter);
