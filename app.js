@@ -17,8 +17,13 @@ const hostRouter = require("./routes/hostRouter");
 const notFoundRouter = require("./routes/notFoundRouter");
 const rootPath = require("./utils/rootPathUtil");
 const authRouter = require("./routes/authRouter");
-// JSON API routers (mounted under /api/* alongside the old EJS routes)
+// JSON API routers & middleware (mounted under /api/* alongside the old EJS routes)
+const isAuth = require("./middleware/isAuth");
+const isHost = require("./middleware/isHost");
 const authApiRouter = require("./routes/api/authApiRouter");
+const homesApiRouter = require("./routes/api/homesApiRouter");
+const favouritesApiRouter = require("./routes/api/favouritesApiRouter");
+const hostApiRouter = require("./routes/api/hostApiRouter");
 const { default: mongoose } = require("mongoose");
 
 const MONGO_URL = process.env.MONGO_URL;
@@ -49,48 +54,9 @@ app.use("/uploads", express.static(uploadDir));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
-const randomString = (length) => {
-  const characters = "abcdefghijklmnopqrstuvwxyz";
-  let result = "";
-  for (let i = 0; i < length; i++) {
-    // pick a random letter from the list
-    result += characters.charAt(Math.floor(Math.random() * characters.length));
-  }
-  return result;
-};
-
-//"multer" is a middleware that extracts file from the http req. It reads the raw HTTP request, finds the file part, and extracts it for you. You never parse the request yourself.
-
-const storage = multer.diskStorage({
-  destination: uploadDir,
-  filename: (req, file, cb) => {
-    //The first argument of cb is the error. Passing null means "no error, everything is fine." The second argument is the actual result (the file name).
-    if (!file.mimetype.startsWith("image/")) {
-      // first argument is an error, so multer cancels the upload
-      return cb(new Error("Only images are allowed"));
-    }
-    // no error, so null, then the name
-    cb(null, randomString(10) + "-" + file.originalname);
-  },
-});
-
-function fileFilter(req, file, cb) {
-  if (["image/jpeg", "image/jpg", "image/png"].includes(file.mimetype)) {
-    cb(null, true);
-  } else {
-    cb(null, false);
-    // cb(new Error("Unsupported file Format"));
-    //For a friendlier flow, you could instead use cb(null, false) in fileFilter. That silently skips the file, leaving req.file undefined, and you can check for that in your controller and re-render the form with a message.
-  }
-}
-
-app.use(
-  multer({
-    storage: storage,
-    fileFilter,
-    limits: { fileSize: 5 * 1024 * 1024 },
-  }).single("photoUrl"),
-);
+// Note: Multer file-upload handling lives in `middleware/uploadPhoto.js` and is
+// attached only to the host create/edit routes (after auth & host-role checks)
+// instead of running globally on every request.
 
 const store = new MongoDBStore({
   uri: MONGO_URL,
@@ -166,6 +132,15 @@ const requireHost = (req, res, next) => {
 
 // JSON API routes (mounted before the old EJS routers and 404 handler)
 app.use("/api/auth", authApiRouter);
+app.use("/api/homes", homesApiRouter);
+// Require login (returns JSON 401 if logged out) before accessing favourites
+app.use("/api/favourites", isAuth, favouritesApiRouter);
+// Require login + host role (401 if logged out, 403 if guest) for host routes
+app.use("/api/host", isAuth, isHost, hostApiRouter);
+// Catch-all for unknown /api/* paths so they return JSON 404 instead of the EJS 404 page
+app.use("/api", (req, res) => {
+  return res.status(404).json({ message: "API route not found" });
+});
 
 app.use(storeRouter);
 app.use("/host", requireHost, hostRouter);
@@ -177,6 +152,27 @@ app.use((err, req, res, next) => {
 
   if (res.headersSent) {
     return next(err);
+  }
+
+  // Return JSON errors for /api/* routes (e.g. multer upload errors or unexpected crashes)
+  if (req.path.startsWith("/api")) {
+    if (err instanceof multer.MulterError) {
+      const message =
+        err.code === "LIMIT_FILE_SIZE"
+          ? "Uploaded file is too large. Maximum allowed size is 5MB."
+          : err.message;
+      return res.status(400).json({ message });
+    }
+
+    if (err.message === "Only images are allowed") {
+      return res.status(400).json({ message: err.message });
+    }
+
+    return res.status(err.status || 500).json({
+      message: isProduction
+        ? "Something went wrong. Please try again later."
+        : err.message || "Internal server error",
+    });
   }
 
   if (err instanceof multer.MulterError) {
