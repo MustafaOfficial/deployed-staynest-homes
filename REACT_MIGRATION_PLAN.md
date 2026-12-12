@@ -23,7 +23,7 @@ The Express + MongoDB backend stays. It just starts sending **JSON** instead of 
 | ---------------- | ------------------------------------------------------------------ |
 | Routing          | React Router (`react-router-dom`)                                  |
 | Global state     | Redux Toolkit (`@reduxjs/toolkit` + `react-redux`)                 |
-| API calls        | Native `fetch` + a tiny helper file                                |
+| API calls        | Raw native `fetch` directly (`api.js` kept for optional end refactor) |
 | Language         | JavaScript (JSX), built with Vite                                  |
 | Styling          | CSS Modules (`*.module.css`) + one small `global.css`              |
 | Forms            | React Hook Form                                                    |
@@ -85,7 +85,7 @@ deployed-staynest-homes/
     └── src/
         ├── main.jsx
         ├── App.jsx
-        ├── api.js
+        ├── api.js                  (kept untouched for optional refactor at the end)
         ├── styles/
         │   ├── global.css
         │   └── Form.module.css
@@ -193,24 +193,24 @@ Invoke-RestMethod -Uri http://localhost:3001/api/auth/me -WebSession $s
 
 ### Phase 2 — Scaffold the React app
 
-- [ ] 2.1 Create `client/` with Vite
-- [ ] 2.2 Remove the Vite demo content
-- [ ] 2.3 Add the Vite proxy to Express
-- [ ] 2.4 Add `global.css`
-- [ ] 2.5 Add the `api.js` fetch helper
+- [✅] 2.1 Create `client/` with Vite
+- [✅] 2.2 Remove the Vite demo content
+- [✅] 2.3 Add the Vite proxy to Express
+- [✅] 2.4 Add `global.css`
+- [✅] 2.5 Add the `api.js` fetch helper (kept untouched; pages/thunks use raw `fetch` for now)
 
 ### Phase 3 — Routing skeleton
 
-- [ ] 3.1 Install React Router and wrap the app in `BrowserRouter`
-- [ ] 3.2 Create empty placeholder pages
-- [ ] 3.3 Define all routes in `App.jsx`
-- [ ] 3.4 Add a `Layout` component with `<Outlet />`
+- [✅] 3.1 Install React Router and wrap the app in `BrowserRouter`
+- [✅] 3.2 Create empty placeholder pages
+- [✅] 3.3 Define all routes in `App.jsx`
+- [✅] 3.4 Add a `Layout` component with `<Outlet />`
 
 ### Phase 4 — Redux store + auth state
 
-- [ ] 4.1 Install Redux Toolkit + React Redux
-- [ ] 4.2 Create `authSlice` with plain state (no API yet)
-- [ ] 4.3 Create the store and wrap the app in `<Provider>`
+- [✅] 4.1 Install Redux Toolkit + React Redux
+- [✅] 4.2 Create `authSlice` with plain state (no API yet)
+- [✅] 4.3 Create the store and wrap the app in `<Provider>`
 - [ ] 4.4 Add the `fetchMe` thunk
 - [ ] 4.5 Call `fetchMe` when the app starts
 - [ ] 4.6 Add the `login` and `logout` thunks
@@ -290,6 +290,7 @@ Invoke-RestMethod -Uri http://localhost:3001/api/auth/me -WebSession $s
 - [ ] 14.4 Uninstall `ejs`, `tailwindcss`, `autoprefixer`, `postcss`
 - [ ] 14.5 Delete `tailwind.config.js`, the Tailwind scripts and `public/output.css`
 - [ ] 14.6 Final full manual test
+- [ ] 14.7 (Optional) Refactor raw `fetch` calls to use `client/src/api.js`
 
 ---
 
@@ -537,6 +538,8 @@ Invoke-RestMethod -Uri http://localhost:3001/api/auth/me -WebSession $s
 - **Check:** temporarily call `apiGet("/api/homes")` in `App.jsx` and log the result to the console. Remove it afterwards.
 - ⏸ **STOP**
 
+> **Update:** `client/src/api.js` stays untouched as a reference for an optional cleanup in Step 14.7. All steps in Phases 4–11 below use raw `fetch()` directly (checking `res.ok` and calling `res.json()` at each call site).
+
 ---
 
 ### Phase 3 — Routing skeleton
@@ -610,7 +613,7 @@ Invoke-RestMethod -Uri http://localhost:3001/api/auth/me -WebSession $s
 
 - **Files:** `authSlice.js`
 - **Do:**
-  - `createAsyncThunk("auth/fetchMe", () => apiGet("/api/auth/me"))`
+  - `createAsyncThunk("auth/fetchMe", async () => { const res = await fetch("/api/auth/me"); const data = await res.json(); if (!res.ok) throw new Error(data.message || "Failed to check auth"); return data; })`
   - in `extraReducers`, fill `user` and `isLoggedIn`, and set `checked = true` (on both success and failure).
 - **Check:** nothing visible until 4.5.
 - ⏸ **STOP**
@@ -626,8 +629,8 @@ Invoke-RestMethod -Uri http://localhost:3001/api/auth/me -WebSession $s
 
 - **Files:** `authSlice.js`
 - **Do:**
-  - `login` posts to `/api/auth/login` and stores the user;
-  - `logout` posts to `/api/auth/logout` and clears the user;
+  - `login` calls `fetch("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(credentials) })`, parses `await res.json()`, calls `rejectWithValue(data)` when `!res.ok`, and stores `data.user` on success;
+  - `logout` calls `fetch("/api/auth/logout", { method: "POST" })`, checks `res.ok`, and clears the user;
   - use `rejectWithValue` so pages can read server errors.
 - **Check:** used in Phases 5 and 6.
 - ⏸ **STOP**
@@ -732,9 +735,9 @@ Invoke-RestMethod -Uri http://localhost:3001/api/auth/me -WebSession $s
 
 - **Files:** `SignupPage.jsx`
 - **Do:**
-  - call `apiPost("/api/auth/signup", ...)`;
-  - on 422, loop over `errors` and call `setError(err.path, { message: err.msg })`;
-  - on success, `navigate("/login")`.
+  - call `fetch("/api/auth/signup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(...) })` and `const data = await res.json()`;
+  - when `res.status === 422` (or `!res.ok` with `data.errors`), loop over `data.errors` and call `setError(err.path, { message: err.msg })`;
+  - when `res.ok`, `navigate("/login")`.
 - **Gotcha:** send `terms: data.terms ? "yes" : ""` because the server's `notEmpty()` check treats `false` as filled in.
 - **Check:** a duplicate email shows "An account with this email already exists" under the email field.
 - ⏸ **STOP**
@@ -785,7 +788,7 @@ Invoke-RestMethod -Uri http://localhost:3001/api/auth/me -WebSession $s
 #### 8.2 Home list page: load homes
 
 - **Files:** `pages/HomeListPage.jsx`
-- **Do:** `useState([])` + `useEffect` → `apiGet("/api/homes")`. Show "Loading..." and an error message when needed.
+- **Do:** `useState([])` + `useEffect` → `fetch("/api/homes")` + `await res.json()` (checking `if (!res.ok)`). Show "Loading..." and an error message when needed.
 - **Check:** temporarily print `homes.length` on the page.
 - ⏸ **STOP**
 
@@ -809,7 +812,7 @@ Invoke-RestMethod -Uri http://localhost:3001/api/auth/me -WebSession $s
 #### 8.5 Home detail page: load one home
 
 - **Files:** `pages/HomeDetailPage.jsx`
-- **Do:** `useParams()` → `apiGet("/api/homes/" + homeId)`. On 404, `navigate("/home")`.
+- **Do:** `useParams()` → `fetch("/api/homes/" + homeId)` + `res.json()`. If `res.status === 404`, `navigate("/home")`.
 - **Check:** clicking **Details** on a card shows the right home's name.
 - ⏸ **STOP**
 
@@ -830,7 +833,7 @@ Invoke-RestMethod -Uri http://localhost:3001/api/auth/me -WebSession $s
 #### 9.1 `favouritesSlice` with `fetchFavourites`
 
 - **Files:** `store/favouritesSlice.js` (new), `store.js` (add the reducer).
-- **Do:** state `{ items: [], status: "idle" }`. The `fetchFavourites` thunk calls `GET /api/favourites`.
+- **Do:** state `{ items: [], status: "idle" }`. The `fetchFavourites` thunk calls `fetch("/api/favourites")`, checks `res.ok`, and returns `await res.json()`.
 - **Check:** nothing visible yet.
 - ⏸ **STOP**
 
@@ -838,8 +841,8 @@ Invoke-RestMethod -Uri http://localhost:3001/api/auth/me -WebSession $s
 
 - **Files:** `favouritesSlice.js`
 - **Do:**
-  - `addFavourite(homeId)` POSTs, then dispatches `fetchFavourites` again (simple, no clever merging);
-  - `removeFavourite(homeId)` DELETEs, then filters the item out of `items`.
+  - `addFavourite(homeId)` calls `fetch("/api/favourites", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ homeId }) })` (checking `res.ok`) and then dispatches `fetchFavourites` again (simple, no clever merging);
+  - `removeFavourite(homeId)` calls `fetch("/api/favourites/" + homeId, { method: "DELETE" })` (checking `res.ok`) and then filters the item out of `items`.
 - **Check:** used next.
 - ⏸ **STOP**
 
@@ -885,7 +888,7 @@ Invoke-RestMethod -Uri http://localhost:3001/api/auth/me -WebSession $s
 
 - **Files:** `pages/ReservePage.jsx` + `ReservePage.module.css`
 - **Do:**
-  - load the home by id;
+  - load the home by id with raw `fetch("/api/homes/" + homeId)`;
   - show "Reserve {name}", the location and price, a small image card, and **View Bookings** / **Browse More** links;
   - add a "← Back to Home" link at the top.
 - **Check:** **Reserve Now** on the detail page opens this page with the right home.
@@ -898,14 +901,14 @@ Invoke-RestMethod -Uri http://localhost:3001/api/auth/me -WebSession $s
 #### 11.1 Host home list page
 
 - **Files:** `pages/HostHomeListPage.jsx`
-- **Do:** `apiGet("/api/host/homes")`, then render a `HomeCard` for each home with an **Edit** `<Link to={"/host/edit-home/" + id}>`.
+- **Do:** `fetch("/api/host/homes")` (`await res.json()`, checking `res.ok`), then render a `HomeCard` for each home with an **Edit** `<Link to={"/host/edit-home/" + id}>`.
 - **Check:** as a host, the list shows.
 - ⏸ **STOP**
 
 #### 11.2 Host home list: Delete button
 
 - **Files:** `HostHomeListPage.jsx`
-- **Do:** `window.confirm("Delete this home?")`, then `apiDelete(...)`, then remove the home from the local `useState` list.
+- **Do:** `window.confirm("Delete this home?")`, then `fetch("/api/host/homes/" + id, { method: "DELETE" })` (checking `res.ok`), then remove the home from the local `useState` list.
 - **Check:** the card disappears, and so does the photo in `uploads/`.
 - ⏸ **STOP**
 
@@ -922,7 +925,7 @@ Invoke-RestMethod -Uri http://localhost:3001/api/auth/me -WebSession $s
 - **Do:**
   - `useForm()`, with `required` on name, price and location;
   - on submit, build `new FormData()` and append each field plus `data.photoUrl[0]`;
-  - call `apiSendForm("POST", "/api/host/homes", formData)`;
+  - call `fetch("/api/host/homes", { method: "POST", body: formData })` (do not set `Content-Type` manually so the browser adds the multipart boundary), parse `await res.json()`, and check `res.ok`;
   - then `navigate("/host/home-added", { state: { home } })`.
 - **Check:** the new home appears in `/api/homes`, and the image loads.
 - ⏸ **STOP**
@@ -939,7 +942,7 @@ Invoke-RestMethod -Uri http://localhost:3001/api/auth/me -WebSession $s
 - **Files:** `HomeFormPage.jsx`
 - **Do:**
   - if `useParams().homeId` exists, you are in edit mode;
-  - load the home and call `reset({ name, price, location, description })` to fill the form;
+  - load the home with `fetch("/api/homes/" + homeId)` and call `reset({ name, price, location, description })` to fill the form;
   - change the title to "Edit Your Home" and the button to "Update Home".
 - **Check:** **Edit** on the host list opens a filled-in form.
 - ⏸ **STOP**
@@ -959,7 +962,7 @@ Invoke-RestMethod -Uri http://localhost:3001/api/auth/me -WebSession $s
 #### 11.8 Home form: submit edits with `PUT`
 
 - **Files:** `HomeFormPage.jsx`
-- **Do:** in edit mode, append `removePhoto: "on"` when it is marked, then call `apiSendForm("PUT", "/api/host/homes/" + homeId, formData)` and `navigate("/host/host-home-list")`.
+- **Do:** in edit mode, append `removePhoto: "on"` when it is marked, then call `fetch("/api/host/homes/" + homeId, { method: "PUT", body: formData })` (checking `res.ok`) and `navigate("/host/host-home-list")`.
 - **Check:** edit a name, replace a photo, and remove a photo. All three work.
 - ⏸ **STOP**
 
@@ -1069,5 +1072,10 @@ Run `npm run build` and then `npm start`, open `http://localhost:3001`, and test
 - [ ] Refreshing on `/home/<id>` still works
 - [ ] A random URL shows the 404 page
 - [ ] `views/` folder is still present ✅
+
+#### 14.7 (Optional) Refactor raw `fetch` calls to `client/src/api.js`
+
+- **Files:** `client/src/api.js` (already created in 2.5), plus the slices and pages that call `fetch()`.
+- **Do:** only if you decide at the end that you want to DRY up the repeated `headers` / `res.json()` / `if (!res.ok)` blocks, replace raw `fetch()` calls with `apiGet`, `apiPost`, `apiDelete`, and `apiSendForm` from `client/src/api.js` (or delete `client/src/api.js` if you prefer keeping raw `fetch`).
 
 🎉 **Migration complete.**

@@ -1,0 +1,140 @@
+import { Navigate, Route, Routes } from "react-router-dom";
+import Layout from "./components/Layout.jsx";
+import BookingsPage from "./pages/BookingsPage.jsx";
+import FavouritesPage from "./pages/FavouritesPage.jsx";
+import HomeAddedPage from "./pages/HomeAddedPage.jsx";
+import HomeDetailPage from "./pages/HomeDetailPage.jsx";
+import HomeFormPage from "./pages/HomeFormPage.jsx";
+import HomeListPage from "./pages/HomeListPage.jsx";
+import HostHomeListPage from "./pages/HostHomeListPage.jsx";
+import LoginPage from "./pages/LoginPage.jsx";
+import NotFoundPage from "./pages/NotFoundPage.jsx";
+import ReservePage from "./pages/ReservePage.jsx";
+import SignupPage from "./pages/SignupPage.jsx";
+
+// Top-level router table mapping every frontend URL path to its page component.
+// All routes are nested inside the pathless <Route element={<Layout />}> so the shared
+// header/navbar renders on every page; Phase 7 will add auth/host route guards.
+function App() {
+  return (
+    <Routes>
+      {/* Pathless layout route: renders Layout (navbar + <Outlet />) around whichever child route matches */}
+      <Route element={<Layout />}>
+        {/* Redirect the root URL (/) to /home using replace so Back navigation isn't trapped */}
+        <Route path="/" element={<Navigate to="/home" replace />} />
+
+        {/* Public home browsing & authentication pages */}
+        <Route path="/home" element={<HomeListPage />} />
+        <Route path="/home/:homeId" element={<HomeDetailPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/signup" element={<SignupPage />} />
+
+        {/* Logged-in guest pages (protected in Phase 7) */}
+        <Route path="/favourites" element={<FavouritesPage />} />
+        <Route path="/bookings" element={<BookingsPage />} />
+        <Route path="/reserve/:homeId" element={<ReservePage />} />
+
+        {/* Host management pages (protected by HostRoute in Phase 7).
+            Both /host/add-home and /host/edit-home/:homeId share HomeFormPage. */}
+        <Route path="/host/host-home-list" element={<HostHomeListPage />} />
+        <Route path="/host/add-home" element={<HomeFormPage />} />
+        <Route path="/host/edit-home/:homeId" element={<HomeFormPage />} />
+        <Route path="/host/home-added" element={<HomeAddedPage />} />
+
+        {/* Catch-all route for any unknown URL */}
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
+  );
+}
+
+export default App;
+
+/*
+================================================================================
+NOTES: <Route path="/" element={<Navigate to="/home" replace />} />
+================================================================================
+
+Overall meaning:
+When a visitor opens the root URL (http://localhost:5173/), React Router
+immediately redirects them to /home (http://localhost:5173/home) and replaces
+"/" in the browser history instead of adding a duplicate history entry.
+
+Word-by-word breakdown:
+1. <Route ... />
+   A component from react-router-dom that defines one rule: "when the browser
+   URL matches `path`, render `element`." The trailing /> closes the JSX tag
+   because it has no child routes inside it.
+
+2. path="/"
+   A prop on <Route> telling React Router which URL to match. "/" is the root
+   path of the site (for example, http://localhost:5173/).
+
+3. element={ ... }
+   A prop on <Route> specifying what React element to render when `path`
+   matches. Curly braces { ... } in JSX mean "evaluate the JavaScript
+   expression inside."
+
+4. <Navigate ... />
+   A built-in component from react-router-dom. As soon as React renders
+   <Navigate>, it changes the browser's current URL (client-side, without
+   reloading the page).
+
+5. to="/home"
+   A prop on <Navigate> specifying the destination URL to redirect to (/home).
+
+6. replace
+   A boolean prop on <Navigate> (shorthand for replace={true}).
+   - Without replace: browser history becomes [previous page] -> "/" -> "/home".
+     Clicking Back from /home would go back to "/", which would immediately
+     bounce you forward to /home again (trapping the Back button).
+   - With replace: "/home" overwrites "/" in history ([previous page] -> "/home"),
+     so the Back button works naturally.
+
+================================================================================
+NOTES: Expressions vs. Statements inside JSX { ... }
+================================================================================
+
+In JavaScript (and React JSX):
+- An expression is any piece of code that produces a value (like 5, "hello",
+  user.name, a + b, isLoggedIn ? "Yes" : "No", or homes.map(...)).
+  Because { ... } in JSX is meant to render or pass a value, React needs
+  something that evaluates to a value.
+- A statement is an instruction that performs an action (like if (...) { ... },
+  for (...) { ... }, or let x = 1;). It does not produce a value on its own.
+
+What breaks vs. what works in JSX:
+
+Invalid (statement inside {}):
+  // SyntaxError: `if` is a statement, not a value
+  <div>
+    {if (isLoggedIn) { return <p>Welcome</p>; }}
+  </div>
+
+  // SyntaxError: `for` is a statement, not a value
+  <ul>
+    {for (let i = 0; i < homes.length; i++) { ... }}
+  </ul>
+
+Valid (expression inside {}):
+  // Ternary (? :) produces a value
+  <div>
+    {isLoggedIn ? <p>Welcome</p> : <p>Please log in</p>}
+  </div>
+
+  // && produces either false (renders nothing) or the JSX element
+  <div>
+    {isLoggedIn && <button>Logout</button>}
+  </div>
+
+  // .map() produces an array of JSX elements (a value)
+  <ul>
+    {homes.map((home) => (
+      <li key={home._id}>{home.name}</li>
+    ))}
+  </ul>
+
+If you ever do want to use a normal `if` or `for` loop, just put it above
+`return (...)` in your component function, store the result in a variable,
+and then put {myVariable} inside the JSX.
+*/
