@@ -20,15 +20,31 @@ const initialState = {
 /**
  * Redux Toolkit slice for authentication state ("auth").
  *
- * `reducers` is intentionally empty for now because auth state updates will be
- * driven by async API thunks (fetchMe, login, logout) added in Steps 4.4 and 4.6
- * via `extraReducers`.
+ * We use plain synchronous reducers (setAuth / clearAuth) instead of async thunks
+ * or extraReducers. Components (App, LoginPage, Navbar) call fetch() directly
+ * and dispatch one of these simple actions with the result.
  */
 const authSlice = createSlice({
   name: "auth",
   initialState,
-  reducers: {},
+  reducers: {
+    // Save the user returned by /api/auth/me or /api/auth/login and mark auth as checked
+    setAuth: function (state, action) {
+      state.user = action.payload.user;
+      state.isLoggedIn = Boolean(action.payload.isLoggedIn);
+      state.checked = true;
+    },
+    // Reset auth state on logout or when the initial session check fails
+    clearAuth: function (state) {
+      state.user = null;
+      state.isLoggedIn = false;
+      state.checked = true;
+    },
+  },
 });
+
+// Export action creators so components can dispatch setAuth(...) and clearAuth()
+export const { setAuth, clearAuth } = authSlice.actions;
 
 // Export the generated reducer function so store.js can mount it under `auth`
 export default authSlice.reducer;

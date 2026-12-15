@@ -19,17 +19,17 @@ The Express + MongoDB backend stays. It just starts sending **JSON** instead of 
 
 ## Decisions (agreed)
 
-| Topic            | Choice                                                             |
-| ---------------- | ------------------------------------------------------------------ |
-| Routing          | React Router (`react-router-dom`)                                  |
-| Global state     | Redux Toolkit (`@reduxjs/toolkit` + `react-redux`)                 |
+| Topic            | Choice                                                                |
+| ---------------- | --------------------------------------------------------------------- |
+| Routing          | React Router (`react-router-dom`)                                     |
+| Global state     | Redux Toolkit (`@reduxjs/toolkit` + `react-redux`)                    |
 | API calls        | Raw native `fetch` directly (`api.js` kept for optional end refactor) |
-| Language         | JavaScript (JSX), built with Vite                                  |
-| Styling          | CSS Modules (`*.module.css`) + one small `global.css`              |
-| Forms            | React Hook Form                                                    |
-| API location     | Everything under `/api/...`                                        |
-| Run / deploy     | Express serves the built React app (one server, one deploy)        |
-| After converting | Keep `views/` as backup; remove EJS + Tailwind packages and config |
+| Language         | JavaScript (JSX), built with Vite                                     |
+| Styling          | CSS Modules (`*.module.css`) + one small `global.css`                 |
+| Forms            | React Hook Form                                                       |
+| API location     | Everything under `/api/...`                                           |
+| Run / deploy     | Express serves the built React app (one server, one deploy)           |
+| After converting | Keep `views/` as backup; remove EJS + Tailwind packages and config    |
 
 ### What goes in Redux and what doesn't (to keep it simple)
 
@@ -211,26 +211,25 @@ Invoke-RestMethod -Uri http://localhost:3001/api/auth/me -WebSession $s
 - [✅] 4.1 Install Redux Toolkit + React Redux
 - [✅] 4.2 Create `authSlice` with plain state (no API yet)
 - [✅] 4.3 Create the store and wrap the app in `<Provider>`
-- [ ] 4.4 Add the `fetchMe` thunk
-- [ ] 4.5 Call `fetchMe` when the app starts
-- [ ] 4.6 Add the `login` and `logout` thunks
+- [✅] 4.4 Add plain `setAuth` and `clearAuth` reducers to `authSlice`
+- [✅] 4.5 Check `/api/auth/me` when the app starts
 
 ### Phase 5 — Navbar
 
-- [ ] 5.1 Navbar markup + CSS Module (static links)
-- [ ] 5.2 Show links based on login status and role
-- [ ] 5.3 Highlight the active link with `NavLink`
-- [ ] 5.4 Logout button
+- [✅] 5.1 Navbar markup + CSS Module (static links)
+- [✅] 5.2 Show links based on login status and role
+- [✅] 5.3 Highlight the active link with `NavLink`
+- [✅] 5.4 Logout button
 
 ### Phase 6 — Login & Signup pages
 
-- [ ] 6.1 Install React Hook Form + shared `Form.module.css`
-- [ ] 6.2 Login form markup (no submit logic yet)
-- [ ] 6.3 Login: connect React Hook Form + required-field rules
-- [ ] 6.4 Login: submit, show server errors, redirect
-- [ ] 6.5 Signup form markup
-- [ ] 6.6 Signup: React Hook Form + browser-side rules
-- [ ] 6.7 Signup: submit, show server errors per field, redirect
+- [✅] 6.1 Install React Hook Form + shared `Form.module.css`
+- [✅] 6.2 Login form markup (no submit logic yet)
+- [✅] 6.3 Login: connect React Hook Form + required-field rules
+- [✅] 6.4 Login: submit, show server errors, redirect
+- [✅] 6.5 Signup form markup
+- [✅] 6.6 Signup: React Hook Form + browser-side rules
+- [✅] 6.7 Signup: submit, show server errors per field, redirect
 
 ### Phase 7 — Route protection
 
@@ -249,11 +248,10 @@ Invoke-RestMethod -Uri http://localhost:3001/api/auth/me -WebSession $s
 
 ### Phase 9 — Favourites
 
-- [ ] 9.1 Create `favouritesSlice` with `fetchFavourites`
-- [ ] 9.2 Add `addFavourite` and `removeFavourite` thunks
-- [ ] 9.3 `FavouriteButton` component (guests only)
-- [ ] 9.4 Use `FavouriteButton` in `HomeCard` and the detail page
-- [ ] 9.5 Favourites page with Remove buttons
+- [ ] 9.1 Create `favouritesSlice` with plain `setFavourites` and `removeFavouriteItem` reducers
+- [ ] 9.2 `FavouriteButton` component (guests only)
+- [ ] 9.3 Use `FavouriteButton` in `HomeCard` and the detail page
+- [ ] 9.4 Favourites page with Remove buttons
 
 ### Phase 10 — Bookings & Reserve
 
@@ -538,7 +536,7 @@ Invoke-RestMethod -Uri http://localhost:3001/api/auth/me -WebSession $s
 - **Check:** temporarily call `apiGet("/api/homes")` in `App.jsx` and log the result to the console. Remove it afterwards.
 - ⏸ **STOP**
 
-> **Update:** `client/src/api.js` stays untouched as a reference for an optional cleanup in Step 14.7. All steps in Phases 4–11 below use raw `fetch()` directly (checking `res.ok` and calling `res.json()` at each call site).
+> **Update:** `client/src/api.js` stays untouched as a reference for an optional cleanup in Step 14.7. All steps in Phases 4–11 below use raw `fetch()` directly in pages/components (checking `res.ok` and calling `res.json()` at each call site).
 
 ---
 
@@ -609,30 +607,22 @@ Invoke-RestMethod -Uri http://localhost:3001/api/auth/me -WebSession $s
 - **Check:** temporarily show `useSelector(s => s.auth.isLoggedIn)` on the page and see `false`.
 - ⏸ **STOP**
 
-#### 4.4 Add the `fetchMe` thunk
+#### 4.4 Add plain `setAuth` and `clearAuth` reducers to `authSlice`
 
 - **Files:** `authSlice.js`
 - **Do:**
-  - `createAsyncThunk("auth/fetchMe", async () => { const res = await fetch("/api/auth/me"); const data = await res.json(); if (!res.ok) throw new Error(data.message || "Failed to check auth"); return data; })`
-  - in `extraReducers`, fill `user` and `isLoggedIn`, and set `checked = true` (on both success and failure).
+  - add two plain synchronous reducers inside `reducers`:
+    - `setAuth(state, action)` sets `state.user = action.payload.user`, `state.isLoggedIn = Boolean(action.payload.isLoggedIn)`, and `state.checked = true`;
+    - `clearAuth(state)` resets `state.user = null`, `state.isLoggedIn = false`, and sets `state.checked = true`;
+  - export `{ setAuth, clearAuth } = authSlice.actions`.
 - **Check:** nothing visible until 4.5.
 - ⏸ **STOP**
 
-#### 4.5 Call `fetchMe` when the app starts
+#### 4.5 Check `/api/auth/me` when the app starts
 
 - **Files:** `App.jsx`
-- **Do:** `useEffect(() => { dispatch(fetchMe()) }, [])`. While `checked` is false, show "Loading...".
+- **Do:** in `useEffect`, call `fetch("/api/auth/me")`, parse JSON, and dispatch `setAuth(data)` on success (or `clearAuth()` on failure). While `checked` is false, show "Loading...".
 - **Check:** log in through the old EJS site (port 3001), then open the React app (port 5173). Redux DevTools (or the temporary text) shows you logged in.
-- ⏸ **STOP**
-
-#### 4.6 Add the `login` and `logout` thunks
-
-- **Files:** `authSlice.js`
-- **Do:**
-  - `login` calls `fetch("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(credentials) })`, parses `await res.json()`, calls `rejectWithValue(data)` when `!res.ok`, and stores `data.user` on success;
-  - `logout` calls `fetch("/api/auth/logout", { method: "POST" })`, checks `res.ok`, and clears the user;
-  - use `rejectWithValue` so pages can read server errors.
-- **Check:** used in Phases 5 and 6.
 - ⏸ **STOP**
 
 ---
@@ -666,7 +656,7 @@ Invoke-RestMethod -Uri http://localhost:3001/api/auth/me -WebSession $s
 #### 5.4 Logout button
 
 - **Files:** `Navbar.jsx`
-- **Do:** `dispatch(logout())`, then `navigate("/login")`.
+- **Do:** call `fetch("/api/auth/logout", { method: "POST" })`, dispatch `clearAuth()`, then `navigate("/login")`.
 - **Check:** after logout the navbar shows only Home + Login.
 - ⏸ **STOP**
 
@@ -701,9 +691,9 @@ Invoke-RestMethod -Uri http://localhost:3001/api/auth/me -WebSession $s
 
 - **Files:** `LoginPage.jsx`
 - **Do:**
-  - `onSubmit` dispatches `login(data)`;
-  - on failure, show the server `errors` in the red box;
-  - on success, `navigate("/home")`.
+  - `onSubmit` calls `fetch("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) })` and parses `await res.json()`;
+  - on failure (`!res.ok`), show the server `errors` in the red box;
+  - on success, `dispatch(setAuth({ user: result.user, isLoggedIn: true }))` and `navigate("/home")`.
 - **Check:** a wrong password shows "Invalid email or password". The correct one redirects and the navbar updates.
 - ⏸ **STOP**
 
@@ -724,7 +714,7 @@ Invoke-RestMethod -Uri http://localhost:3001/api/auth/me -WebSession $s
 - **Files:** `SignupPage.jsx`
 - **Do:** simple rules only:
   - `required` and `minLength`;
-  - the password must match confirm, using `validate: v => v === watch("password")`.
+  - the password must match confirm, using `validate: (confirmValue) => confirmValue === getValues("password")`.
 
   The server still does the full validation.
 
@@ -830,45 +820,38 @@ Invoke-RestMethod -Uri http://localhost:3001/api/auth/me -WebSession $s
 
 ### Phase 9 — Favourites
 
-#### 9.1 `favouritesSlice` with `fetchFavourites`
+#### 9.1 Create `favouritesSlice` with plain reducers
 
 - **Files:** `store/favouritesSlice.js` (new), `store.js` (add the reducer).
-- **Do:** state `{ items: [], status: "idle" }`. The `fetchFavourites` thunk calls `fetch("/api/favourites")`, checks `res.ok`, and returns `await res.json()`.
+- **Do:** state `{ items: [] }`. Add two plain synchronous reducers:
+  - `setFavourites(state, action)` sets `state.items = action.payload`;
+  - `removeFavouriteItem(state, action)` filters out the home matching `action.payload` (`home._id !== action.payload`).
 - **Check:** nothing visible yet.
 - ⏸ **STOP**
 
-#### 9.2 `addFavourite` and `removeFavourite` thunks
-
-- **Files:** `favouritesSlice.js`
-- **Do:**
-  - `addFavourite(homeId)` calls `fetch("/api/favourites", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ homeId }) })` (checking `res.ok`) and then dispatches `fetchFavourites` again (simple, no clever merging);
-  - `removeFavourite(homeId)` calls `fetch("/api/favourites/" + homeId, { method: "DELETE" })` (checking `res.ok`) and then filters the item out of `items`.
-- **Check:** used next.
-- ⏸ **STOP**
-
-#### 9.3 `FavouriteButton` component
+#### 9.2 `FavouriteButton` component
 
 - **Files:** `components/FavouriteButton.jsx` + `.module.css` (new)
 - **Do:**
   - renders **only** when the user is logged in **and** a guest (same rule as `favoritesButton.ejs`);
   - a heart icon plus "Favorite";
-  - clicking it dispatches `addFavourite(home._id)`.
+  - clicking it calls `fetch("/api/favourites", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ homeId: home._id }) })` (checking `res.ok`).
 - **Check:** used next.
 - ⏸ **STOP**
 
-#### 9.4 Use `FavouriteButton` in `HomeCard` and the detail page
+#### 9.3 Use `FavouriteButton` in `HomeCard` and the detail page
 
 - **Files:** `HomeListPage.jsx`, `HomeDetailPage.jsx`
 - **Do:** pass `<FavouriteButton home={home} />` as a child of `HomeCard` and add it to the detail page's action bar.
 - **Check:** as a guest, click it, then `/api/favourites` contains the home.
 - ⏸ **STOP**
 
-#### 9.5 Favourites page
+#### 9.4 Favourites page
 
 - **Files:** `pages/FavouritesPage.jsx`
 - **Do:**
-  - on mount, `dispatch(fetchFavourites())`;
-  - render a `HomeCard` for each item, with a red **Remove** button that dispatches `removeFavourite`;
+  - on mount, call `fetch("/api/favourites")`, parse JSON, and `dispatch(setFavourites(data.homes))`;
+  - render a `HomeCard` for each item, with a red **Remove** button that calls `fetch("/api/favourites/" + home._id, { method: "DELETE" })` and then `dispatch(removeFavouriteItem(home._id))`;
   - add the "Here are your Favourites" heading, a count badge and the empty state.
 - **Check:** removing a home makes the card disappear right away.
 - ⏸ **STOP**

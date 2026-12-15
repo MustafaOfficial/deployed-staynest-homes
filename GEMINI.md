@@ -6,3 +6,6 @@
 
 ## Implementation Plans
 - **Completed task marker**: Always use a green tick inside the square brackets (`- [✅]`) instead of `- [x]` when marking tasks as completed in any implementation plan.
+
+## Shorthand Replies
+- **`n` means "next"**: When I reply with just `n`, treat it exactly like "next": continue with the next pending step in the current implementation plan (e.g. `REACT_MIGRATION_PLAN.md`), still doing only one step per response and stopping for review afterwards.

@@ -1,0 +1,172 @@
+/* Shared form layout and control styles reused by LoginPage, SignupPage, and HomeFormPage.
+   Matches the look of views/auth/login.ejs, views/auth/signup.ejs, and views/host/edit-home.ejs. */
+
+/* Centered page wrapper constraining the form card to 32rem (512px, Tailwind max-w-lg) */
+.page {
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: 2.5rem 1rem;
+}
+
+/* White rounded card with subtle border and shadow holding the form */
+.card {
+  background-color: #ffffff;
+  padding: 1.5rem;
+  border-radius: 1rem;
+  border: 1px solid var(--slate-100);
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+
+@media (min-width: 640px) {
+  .card {
+    padding: 2rem;
+  }
+}
+
+/* Bold heading at the top of the card (e.g. "LOG IN", "Sign Up", "Register Your Home") */
+.title {
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 800;
+  color: var(--slate-900);
+  margin-bottom: 0.25rem;
+}
+
+/* Optional muted subtitle under the heading (used on SignupPage) */
+.subtitle {
+  font-size: 0.875rem;
+  color: var(--slate-500);
+  margin-bottom: 1rem;
+}
+
+/* Vertical stack spacing form fields evenly */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+
+/* Two-column grid used for side-by-side inputs (First/Last Name, Password/Confirm Password) */
+.row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+/* Small block label placed above an input field */
+.label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--slate-600);
+  margin-bottom: 0.25rem;
+}
+
+/* Standard text/email/password/file/textarea input control with soft rose focus ring */
+.input {
+  width: 100%;
+  padding: 0.625rem 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--slate-200);
+  background-color: var(--slate-50);
+  color: var(--slate-800);
+  font-size: 0.875rem;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.input::placeholder {
+  color: var(--slate-400);
+}
+
+.input:focus {
+  outline: none;
+  border-color: transparent;
+  box-shadow: 0 0 0 2px var(--rose-400);
+}
+
+/* Red border modifier added alongside .input when validation fails on a field */
+.inputError {
+  border-color: var(--red-500);
+}
+
+/* Full-width primary rose submit button with subtle press animation */
+.button {
+  width: 100%;
+  padding: 0.625rem 1rem;
+  border-radius: 0.75rem;
+  border: none;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: var(--rose-600);
+  cursor: pointer;
+  box-shadow: 0 4px 6px -1px rgb(225 29 72 / 0.2);
+  transition: background-color 150ms ease, transform 150ms ease, opacity 150ms ease;
+}
+
+.button:hover {
+  background-color: var(--rose-700);
+}
+
+.button:active {
+  transform: scale(0.98);
+}
+
+.button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Banner box for top-level server or authentication error messages */
+.errorBox {
+  font-size: 0.875rem;
+  color: var(--red-500);
+  background-color: var(--red-50);
+  border: 1px solid var(--red-200);
+  border-radius: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+/* Compact red validation message rendered directly below an invalid input */
+.fieldError {
+  font-size: 0.75rem;
+  color: var(--red-500);
+  margin-top: 0.25rem;
+}
+
+/* Horizontal row for radio groups and checkboxes (used on SignupPage) */
+.inlineRow {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+/* Label wrapping a radio button or checkbox and its caption */
+.choiceLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.75rem;
+  color: var(--slate-600);
+  cursor: pointer;
+}
+
+/* Centered helper text below the form ("Don't have an account? Sign Up") */
+.footerText {
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--slate-500);
+  margin-top: 1.25rem;
+}
+
+/* Rose accent link used inside .footerText or terms label */
+.footerLink {
+  color: var(--rose-600);
+  font-weight: 600;
+}
+
+.footerLink:hover {
+  text-decoration: underline;
+}

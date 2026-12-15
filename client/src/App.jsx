@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { Navigate, Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout.jsx";
 import BookingsPage from "./pages/BookingsPage.jsx";
@@ -11,11 +13,47 @@ import LoginPage from "./pages/LoginPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 import ReservePage from "./pages/ReservePage.jsx";
 import SignupPage from "./pages/SignupPage.jsx";
+import { clearAuth, setAuth } from "./store/authSlice.js";
 
 // Top-level router table mapping every frontend URL path to its page component.
 // All routes are nested inside the pathless <Route element={<Layout />}> so the shared
 // header/navbar renders on every page; Phase 7 will add auth/host route guards.
 function App() {
+  const dispatch = useDispatch();
+  // Read whether the initial /api/auth/me session check has finished
+  const checked = useSelector((state) => state.auth.checked);
+
+  // Run once when the app loads (including after a browser refresh) to ask Express
+  // if the user already has a valid session cookie and restore it into Redux.
+  useEffect(() => {
+    async function checkAuth() {
+      try {
+        const res = await fetch("/api/auth/me");
+        if (!res.ok) {
+          // If the server responds with an error, treat the user as logged out
+          dispatch(clearAuth());
+          return;
+        }
+
+        const data = await res.json();
+        // Save { isLoggedIn, user } into Redux and mark checked = true
+        dispatch(setAuth(data));
+      } catch {
+        // On a network/parse error, still mark checked = true so the app doesn't hang
+        dispatch(clearAuth());
+      }
+    }
+
+    checkAuth();
+  }, [dispatch]);
+
+  // Wait until the initial session check finishes before rendering routes.
+  // This prevents protected routes (added in Phase 7) from redirecting a
+  // logged-in user to /login while /api/auth/me is still in flight.
+  if (!checked) {
+    return <p>Loading...</p>;
+  }
+
   return (
     <Routes>
       {/* Pathless layout route: renders Layout (navbar + <Outlet />) around whichever child route matches */}

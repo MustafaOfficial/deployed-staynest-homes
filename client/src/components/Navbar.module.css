@@ -1,0 +1,109 @@
+/* Sticky top navigation bar matching the original white header with a subtle bottom border and shadow.
+   Uses z-index: 50 so the bar stays above scrolling page content. */
+.header {
+  background-color: #ffffff;
+  border-bottom: 1px solid var(--slate-200);
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+/* Centered inner wrapper that constrains content to 80rem (1280px) and aligns
+   the brand logo on the left with the navigation links on the right. */
+.container {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+  height: 4rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Responsive horizontal padding matching Tailwind's sm:px-6 and lg:px-8 breakpoints */
+@media (min-width: 640px) {
+  .container {
+    padding: 0 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .container {
+    padding: 0 2rem;
+  }
+}
+
+/* Brand wordmark styled with the rose accent colour and tight display tracking */
+.logo {
+  color: var(--rose-600);
+  font-weight: 800;
+  font-size: 1.5rem;
+  line-height: 2rem;
+  letter-spacing: -0.025em;
+}
+
+/* Horizontal flex row for navigation links with consistent spacing */
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Standard navigation link appearance: subtle rounded padding and slate text,
+   highlighting with a soft rose background on hover. */
+.link {
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  color: var(--slate-600);
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.link:hover {
+  background-color: var(--rose-100);
+}
+
+/* Applied by NavLink when its URL matches the current page (see linkClass in Navbar.jsx).
+   Same rose background the EJS nav used for the current page. */
+.active {
+  background-color: var(--rose-100);
+}
+
+/* Logout is a <button> (it performs an action, not navigation) styled to look
+   like the other nav links. background/border reset removes default button styles. */
+.logoutButton {
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  color: var(--slate-600);
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.logoutButton:hover {
+  background-color: var(--rose-100);
+}
+
+/* Pill-shaped outlined style for the Login link to visually distinguish it from
+   in-app navigation links. */
+.loginLink {
+  padding: 0.5rem 1rem;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  color: var(--slate-600);
+  border: 1px solid var(--slate-300);
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.loginLink:hover {
+  background-color: var(--slate-100);
+}
