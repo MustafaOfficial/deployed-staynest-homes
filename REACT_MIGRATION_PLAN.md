@@ -233,52 +233,52 @@ Invoke-RestMethod -Uri http://localhost:3001/api/auth/me -WebSession $s
 
 ### Phase 7 — Route protection
 
-- [ ] 7.1 `ProtectedRoute` (must be logged in)
-- [ ] 7.2 `HostRoute` (must be a host)
-- [ ] 7.3 Wrap the right routes in `App.jsx`
+- [✅] 7.1 `ProtectedRoute` (must be logged in)
+- [✅] 7.2 `HostRoute` (must be a host)
+- [✅] 7.3 Wrap the right routes in `App.jsx`
 
 ### Phase 8 — Home list & detail
 
-- [ ] 8.1 `HomeCard` component (display only)
-- [ ] 8.2 Home list page: load homes with `useEffect`
-- [ ] 8.3 Home list page: grid, count badge, empty state
-- [ ] 8.4 Fallback image when a photo fails to load
-- [ ] 8.5 Home detail page: load one home
-- [ ] 8.6 Home detail page: layout + styles
+- [✅] 8.1 `HomeCard` component (display only)
+- [✅] 8.2 Home list page: load homes with `useEffect`
+- [✅] 8.3 Home list page: grid, count badge, empty state
+- [✅] 8.4 Fallback image when a photo fails to load
+- [✅] 8.5 Home detail page: load one home
+- [✅] 8.6 Home detail page: layout + styles
 
 ### Phase 9 — Favourites
 
-- [ ] 9.1 Create `favouritesSlice` with plain `setFavourites` and `removeFavouriteItem` reducers
-- [ ] 9.2 `FavouriteButton` component (guests only)
-- [ ] 9.3 Use `FavouriteButton` in `HomeCard` and the detail page
-- [ ] 9.4 Favourites page with Remove buttons
+- [✅] 9.1 Create `favouritesSlice` with plain `setFavourites` and `removeFavouriteItem` reducers
+- [✅] 9.2 `FavouriteButton` component (guests only)
+- [✅] 9.3 Use `FavouriteButton` in `HomeCard` and the detail page
+- [✅] 9.4 Favourites page with Remove buttons
 
 ### Phase 10 — Bookings & Reserve
 
-- [ ] 10.1 Bookings page (static)
-- [ ] 10.2 Reserve page
+- [✅] 10.1 Bookings page (static)
+- [✅] 10.2 Reserve page
 
 ### Phase 11 — Host pages
 
-- [ ] 11.1 Host home list page (load + show)
-- [ ] 11.2 Host home list: Delete button
-- [ ] 11.3 Home form page: markup for Add mode
-- [ ] 11.4 Home form: React Hook Form + submit FormData (Add)
-- [ ] 11.5 Home added page
-- [ ] 11.6 Home form: Edit mode (load home, fill the form)
-- [ ] 11.7 Home form: photo preview + Replace / Delete toggle
-- [ ] 11.8 Home form: submit edits with `PUT`
+- [✅] 11.1 Host home list page (load + show)
+- [✅] 11.2 Host home list: Delete button
+- [✅] 11.3 Home form page: markup for Add mode
+- [✅] 11.4 Home form: React Hook Form + submit FormData (Add)
+- [✅] 11.5 Home added page
+- [✅] 11.6 Home form: Edit mode (load home, fill the form)
+- [✅] 11.7 Home form: photo preview + Replace / Delete toggle
+- [✅] 11.8 Home form: submit edits with `PUT`
 
 ### Phase 12 — 404 page
 
-- [ ] 12.1 `NotFoundPage`
+- [✅] 12.1 `NotFoundPage`
 
 ### Phase 13 — Serve React from Express
 
-- [ ] 13.1 Build the React app
-- [ ] 13.2 Express serves `client/dist`
-- [ ] 13.3 Send unknown page URLs to React (`index.html`)
-- [ ] 13.4 Update root `package.json` scripts and `nodemon.json`
+- [✅] 13.1 Build the React app
+- [✅] 13.2 Express serves `client/dist`
+- [✅] 13.3 Send unknown page URLs to React (`index.html`)
+- [✅] 13.4 Update root `package.json` scripts and `nodemon.json`
 
 ### Phase 14 — Remove old EJS / Tailwind (`views/` stays)
 

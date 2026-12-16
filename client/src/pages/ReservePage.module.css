@@ -1,0 +1,137 @@
+/* Page container centered to a compact max width matching reserve.ejs */
+.main {
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 2.5rem 1rem;
+}
+
+/* Loading and error feedback text */
+.statusText {
+  color: var(--slate-500);
+  font-size: 0.95rem;
+}
+
+.errorText {
+  color: var(--red-600);
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+/* Main white reservation card */
+.card {
+  background-color: #ffffff;
+  padding: 1.5rem;
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  border: 1px solid var(--slate-100);
+}
+
+@media (min-width: 640px) {
+  .card {
+    padding: 2rem;
+  }
+}
+
+/* Back link to the home detail page */
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--slate-500);
+  margin-bottom: 1rem;
+  transition: color 150ms ease;
+}
+
+.backLink:hover {
+  color: var(--slate-800);
+}
+
+/* Page heading and location/price subtitle */
+.title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--slate-900);
+  margin-bottom: 0.25rem;
+}
+
+.subtitle {
+  font-size: 0.875rem;
+  color: var(--slate-500);
+  margin-bottom: 1.5rem;
+}
+
+/* Compact home summary card with thumbnail and details */
+.summaryCard {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  background-color: var(--slate-50);
+  border: 1px solid var(--slate-100);
+  margin-bottom: 1.5rem;
+}
+
+.thumbnail {
+  width: 5rem;
+  height: 5rem;
+  border-radius: 0.75rem;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.summaryTitle {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--slate-900);
+}
+
+.summaryLocation {
+  font-size: 0.75rem;
+  color: var(--slate-500);
+  margin-top: 0.125rem;
+}
+
+.summaryPrice {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--rose-600);
+  margin-top: 0.25rem;
+}
+
+/* Bottom navigation buttons */
+.actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.primaryButton {
+  flex: 1;
+  text-align: center;
+  padding: 0.625rem 1rem;
+  border-radius: 0.75rem;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: var(--rose-600);
+  transition: background-color 150ms ease;
+}
+
+.primaryButton:hover {
+  background-color: var(--rose-700);
+}
+
+/* --slate-700 is not defined in global.css, so #334155 is used directly */
+.secondaryButton {
+  padding: 0.625rem 1rem;
+  border-radius: 0.75rem;
+  font-weight: 600;
+  color: #334155;
+  background-color: var(--slate-100);
+  transition: background-color 150ms ease;
+}
+
+.secondaryButton:hover {
+  background-color: var(--slate-200);
+}

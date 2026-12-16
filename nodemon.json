@@ -1,6 +1,6 @@
 {
   "watch": ["."],
-  "ext": "js,json,ejs",
-  "ignore": ["node_modules/,", "data/"],
+  "ext": "js,json",
+  "ignore": ["node_modules/", "data/", "client/"],
   "exec": "node app.js"
 }

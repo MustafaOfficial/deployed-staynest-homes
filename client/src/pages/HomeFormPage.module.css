@@ -1,0 +1,196 @@
+/* Page container centered to a compact form width matching views/host/edit-home.ejs */
+.main {
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: 2.5rem 1rem;
+}
+
+/* White rounded form card */
+.card {
+  background-color: #ffffff;
+  padding: 1.5rem;
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  border: 1px solid var(--slate-100);
+}
+
+@media (min-width: 640px) {
+  .card {
+    padding: 2rem;
+  }
+}
+
+/* Form heading */
+.title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--slate-900);
+  margin-bottom: 1rem;
+}
+
+/* Vertical stack of form controls */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Small block label placed above each form control */
+.label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--slate-600);
+  margin-bottom: 0.25rem;
+}
+
+/* Shared styling for text inputs, file input, and description textarea */
+.input,
+.textarea {
+  width: 100%;
+  padding: 0.625rem 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--slate-200);
+  background-color: var(--slate-50);
+  color: var(--slate-800);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--slate-400);
+}
+
+.input:focus,
+.textarea:focus {
+  outline: none;
+  border-color: transparent;
+  box-shadow: 0 0 0 2px var(--rose-400);
+}
+
+.textarea {
+  resize: vertical;
+  min-height: 5rem;
+}
+
+/* Full-width rose primary submit button */
+.submitButton {
+  width: 100%;
+  padding: 0.625rem 1rem;
+  border: none;
+  border-radius: 0.75rem;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: var(--rose-600);
+  cursor: pointer;
+  box-shadow: 0 4px 6px -1px rgba(225, 29, 72, 0.2);
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.submitButton:hover {
+  background-color: var(--rose-700);
+}
+
+.submitButton:active {
+  transform: scale(0.95);
+}
+
+.submitButton:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Top-level server error banner */
+.errorBox {
+  font-size: 0.875rem;
+  color: var(--red-500);
+  background-color: var(--red-50);
+  border: 1px solid var(--red-200);
+  border-radius: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 1rem;
+}
+
+/* Red border modifier added to invalid inputs */
+.inputError {
+  border-color: var(--red-500);
+}
+
+/* Inline validation message rendered under an invalid field */
+.fieldError {
+  font-size: 0.75rem;
+  color: var(--red-500);
+  margin-top: 0.25rem;
+}
+
+/* Muted status message shown while loading a home in edit mode */
+.statusText {
+  color: var(--slate-500);
+  font-size: 0.95rem;
+}
+
+/* Hide the native file input in Edit mode when a saved photo preview is shown */
+.hiddenFileInput {
+  display: none;
+}
+
+/* Row holding the current/preview photo thumbnail and Replace / Delete buttons */
+.photoPreviewRow {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.photoPreview {
+  width: 6rem;
+  height: 6rem;
+  border-radius: 0.75rem;
+  object-fit: cover;
+  border: 1px solid var(--slate-200);
+  transition: opacity 150ms ease;
+}
+
+/* Dim the preview thumbnail when the host marks the saved photo for deletion */
+.photoPreviewDimmed {
+  opacity: 0.3;
+}
+
+.photoActions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Neutral Replace button (--slate-700 is not in global.css, so #334155 is used directly) */
+.replaceButton {
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #334155;
+  background-color: var(--slate-100);
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.replaceButton:hover {
+  background-color: var(--slate-200);
+}
+
+/* Rose Delete / Undo button */
+.deleteButton {
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: var(--rose-600);
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.deleteButton:hover {
+  background-color: var(--rose-700);
+}

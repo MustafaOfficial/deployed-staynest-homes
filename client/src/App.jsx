@@ -1,7 +1,9 @@
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Navigate, Route, Routes } from "react-router-dom";
+import HostRoute from "./components/HostRoute.jsx";
 import Layout from "./components/Layout.jsx";
+import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import BookingsPage from "./pages/BookingsPage.jsx";
 import FavouritesPage from "./pages/FavouritesPage.jsx";
 import HomeAddedPage from "./pages/HomeAddedPage.jsx";
@@ -17,7 +19,7 @@ import { clearAuth, setAuth } from "./store/authSlice.js";
 
 // Top-level router table mapping every frontend URL path to its page component.
 // All routes are nested inside the pathless <Route element={<Layout />}> so the shared
-// header/navbar renders on every page; Phase 7 will add auth/host route guards.
+// header/navbar renders on every page; ProtectedRoute and HostRoute guard auth/host routes.
 function App() {
   const dispatch = useDispatch();
   // Read whether the initial /api/auth/me session check has finished
@@ -67,17 +69,22 @@ function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
 
-        {/* Logged-in guest pages (protected in Phase 7) */}
-        <Route path="/favourites" element={<FavouritesPage />} />
-        <Route path="/bookings" element={<BookingsPage />} />
-        <Route path="/reserve/:homeId" element={<ReservePage />} />
+        {/* Protected routes (must be logged in; ProtectedRoute redirects to /login otherwise) */}
+        <Route element={<ProtectedRoute />}>
+          <Route path="/favourites" element={<FavouritesPage />} />
+          <Route path="/bookings" element={<BookingsPage />} />
+          <Route path="/reserve/:homeId" element={<ReservePage />} />
+        </Route>
 
-        {/* Host management pages (protected by HostRoute in Phase 7).
+        {/* Host-only routes (must be logged in with role === "host"; HostRoute redirects
+            to /login if logged out or renders a 403 message for non-hosts).
             Both /host/add-home and /host/edit-home/:homeId share HomeFormPage. */}
-        <Route path="/host/host-home-list" element={<HostHomeListPage />} />
-        <Route path="/host/add-home" element={<HomeFormPage />} />
-        <Route path="/host/edit-home/:homeId" element={<HomeFormPage />} />
-        <Route path="/host/home-added" element={<HomeAddedPage />} />
+        <Route element={<HostRoute />}>
+          <Route path="/host/host-home-list" element={<HostHomeListPage />} />
+          <Route path="/host/add-home" element={<HomeFormPage />} />
+          <Route path="/host/edit-home/:homeId" element={<HomeFormPage />} />
+          <Route path="/host/home-added" element={<HomeAddedPage />} />
+        </Route>
 
         {/* Catch-all route for any unknown URL */}
         <Route path="*" element={<NotFoundPage />} />

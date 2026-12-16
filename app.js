@@ -49,6 +49,9 @@ fs.mkdirSync(uploadDir, { recursive: true });
 
 app.use(express.static(path.join(rootPath, "public")));
 app.use("/uploads", express.static(uploadDir));
+// Serve the built React frontend (client/dist: index.html, JS/CSS bundles, favicon).
+// Mounted before session/auth middleware so static assets load even when logged out.
+app.use(express.static(path.join(rootPath, "client", "dist")));
 
 // app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));

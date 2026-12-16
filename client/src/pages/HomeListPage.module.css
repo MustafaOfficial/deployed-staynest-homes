@@ -1,0 +1,87 @@
+/* Centered main content wrapper matching the original max-w-6xl container */
+.main {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+@media (min-width: 640px) {
+  .main {
+    padding: 3rem 1rem;
+  }
+}
+
+/* Header row holding the page title on the left and the home count pill on the right */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+  gap: 1rem;
+}
+
+.title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--slate-900);
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+
+/* Pill badge showing total number of registered homes */
+.countBadge {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--slate-500);
+  background-color: var(--slate-100);
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  white-space: nowrap;
+}
+
+/* Responsive card grid: 1 column on mobile, 2 on tablet (>=640px), 3 on desktop (>=1024px) */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Dashed empty-state card shown when no homes are registered yet */
+.emptyState {
+  text-align: center;
+  padding: 3rem 1rem;
+  background-color: #ffffff;
+  border-radius: 1rem;
+  border: 1px dashed var(--slate-200);
+}
+
+.emptyText {
+  color: var(--slate-500);
+  font-weight: 500;
+  margin: 0;
+}
+
+/* Loading and error text styles */
+.statusText {
+  color: var(--slate-500);
+  font-weight: 500;
+  margin: 0;
+}
+
+.errorText {
+  color: var(--red-600);
+  font-weight: 500;
+  margin: 0;
+}

@@ -1,14 +1,16 @@
 import { configureStore } from "@reduxjs/toolkit";
 import authReducer from "./authSlice.js";
+import favouritesReducer from "./favouritesSlice.js";
 
 /**
- * Create the app-wide Redux store and register the authentication reducer.
- * Keeping the reducer under the `auth` key makes session state available as
- * `state.auth` to components and later API thunks.
+ * Create the app-wide Redux store and register the `auth` and `favourites` reducers.
+ * Keeping them under `auth` and `favourites` makes session and favourite-home state
+ * available as `state.auth` and `state.favourites` throughout the app.
  */
 const store = configureStore({
   reducer: {
     auth: authReducer,
+    favourites: favouritesReducer,
   },
 });
 

@@ -1,0 +1,59 @@
+/* Centered 404 container matching views/error404.ejs.
+   Subtracts the sticky Navbar height (4rem + 1px bottom border) so the message
+   is vertically centered in the remaining viewport space without scrolling. */
+.container {
+  min-height: calc(100vh - 4rem - 1px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem 1rem;
+}
+
+/* Large rose "404" display heading matching Tailwind's text-8xl font-extrabold text-rose-600 */
+.code {
+  font-size: 6rem;
+  line-height: 1;
+  font-weight: 800;
+  color: var(--rose-600);
+  margin-bottom: 1rem;
+}
+
+/* Secondary page heading matching Tailwind's text-2xl font-bold text-slate-900 */
+.title {
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 700;
+  color: var(--slate-900);
+  margin-bottom: 0.5rem;
+}
+
+/* Muted explanation copy matching Tailwind's text-slate-500 text-sm mb-8 */
+.message {
+  color: var(--slate-500);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+/* Primary rose CTA button linking back to /home, matching HomeAddedPage.module.css */
+.button {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.625rem 1.5rem;
+  border-radius: 0.75rem;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: var(--rose-600);
+  box-shadow: 0 4px 6px -1px rgba(225, 29, 72, 0.2);
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.button:hover {
+  background-color: var(--rose-700);
+}
+
+.button:active {
+  transform: scale(0.95);
+}
