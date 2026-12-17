@@ -282,11 +282,11 @@ Invoke-RestMethod -Uri http://localhost:3001/api/auth/me -WebSession $s
 
 ### Phase 14 — Remove old EJS / Tailwind (`views/` stays)
 
-- [ ] 14.1 Unmount the old EJS routers and old middleware in `app.js`
-- [ ] 14.2 Remove the old EJS controllers and routers (you choose: delete or move to `backup/`)
-- [ ] 14.3 Remove `view engine` / `views` settings from `app.js`
-- [ ] 14.4 Uninstall `ejs`, `tailwindcss`, `autoprefixer`, `postcss`
-- [ ] 14.5 Delete `tailwind.config.js`, the Tailwind scripts and `public/output.css`
+- [✅] 14.1 Unmount the old EJS routers and old middleware in `app.js`
+- [✅] 14.2 Remove the old EJS controllers and routers (you choose: delete or move to `backup/`)
+- [✅] 14.3 Remove `view engine` / `views` settings from `app.js`
+- [✅] 14.4 Uninstall `ejs`, `tailwindcss`, `autoprefixer`, `postcss`
+- [✅] 14.5 Delete `tailwind.config.js`, the Tailwind scripts and `public/output.css`
 - [ ] 14.6 Final full manual test
 - [ ] 14.7 (Optional) Refactor raw `fetch` calls to use `client/src/api.js`
 

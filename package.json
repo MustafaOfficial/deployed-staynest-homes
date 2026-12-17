@@ -11,14 +11,12 @@
     "dev": "nodemon app.js",
     "client": "npm run dev --prefix client",
     "build": "npm install --prefix client && npm run build --prefix client",
-    "tailwindcss": "tailwindcss -i ./views/input.css -o ./public/output.css --watch",
     "start": "node app.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "connect-mongodb-session": "^5.0.0",
     "dotenv": "^18.0.10",
-    "ejs": "^7.0.1",
     "express": "^5.3.0",
     "express-session": "^1.19.0",
     "express-validator": "^7.3.2",
@@ -26,9 +24,6 @@
     "multer": "^2.5.0"
   },
   "devDependencies": {
-    "autoprefixer": "^10.6.1",
-    "nodemon": "^3.1.14",
-    "postcss": "^8.5.29",
-    "tailwindcss": "^3.4.19"
+    "nodemon": "^3.1.14"
   }
 }

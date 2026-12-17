@@ -12,12 +12,8 @@ const MongoDBStore = require("connect-mongodb-session")(session);
 const multer = require("multer");
 
 //local Modules
-const storeRouter = require("./routes/storeRouter");
-const hostRouter = require("./routes/hostRouter");
-const notFoundRouter = require("./routes/notFoundRouter");
 const rootPath = require("./utils/rootPathUtil");
-const authRouter = require("./routes/authRouter");
-// JSON API routers & middleware (mounted under /api/* alongside the old EJS routes)
+// JSON API routers & middleware (mounted under /api/*)
 const isAuth = require("./middleware/isAuth");
 const isHost = require("./middleware/isHost");
 const authApiRouter = require("./routes/api/authApiRouter");
@@ -40,9 +36,6 @@ if (!SESSION_SECRET) {
 
 const app = express();
 app.set("trust proxy", 1);
-
-app.set("view engine", "ejs");
-app.set("views", "views");
 
 const uploadDir = path.join(rootPath, "uploads");
 fs.mkdirSync(uploadDir, { recursive: true });
@@ -95,61 +88,29 @@ app.use(
   }),
 );
 
-app.use((req, res, next) => {
-  res.locals.isLoggedIn = req.session.isLoggedIn || false;
-  res.locals.role = req.session.user?.role;
-  next();
-});
-
-const publicPaths = ["/", "/home", "/login", "/signup"];
-
-app.use((req, res, next) => {
-  // Let all /api requests bypass this old EJS redirect guard.
-  // Redirecting to /login is meant for browser page loads, not fetch() calls;
-  // API routes will handle authentication themselves by returning JSON 401/403 errors.
-  if (req.path.startsWith("/api")) {
-    return next();
-  }
-
-  const isPublic = publicPaths.some(
-    (p) => req.path === p || (p !== "/" && req.path.startsWith(p + "/")),
-  );
-
-  if (req.session.isLoggedIn || isPublic) {
-    next();
-  } else {
-    res.redirect("/login");
-  }
-});
-
-const requireHost = (req, res, next) => {
-  if (req.session.user?.role !== "host") {
-    return res
-      .status(403)
-      .send(
-        "<h1>403 - Forbidden</h1><p>Host access is required.</p><a href='/home'>Go Home</a>",
-      );
-  }
-  next();
-};
-
-// JSON API routes (mounted before the old EJS routers and 404 handler)
+// JSON API routes
 app.use("/api/auth", authApiRouter);
 app.use("/api/homes", homesApiRouter);
 // Require login (returns JSON 401 if logged out) before accessing favourites
 app.use("/api/favourites", isAuth, favouritesApiRouter);
 // Require login + host role (401 if logged out, 403 if guest) for host routes
 app.use("/api/host", isAuth, isHost, hostApiRouter);
-// Catch-all for unknown /api/* paths so they return JSON 404 instead of the EJS 404 page
+// Catch-all for unknown /api/* paths so they return JSON 404 instead of index.html
 app.use("/api", (req, res) => {
   return res.status(404).json({ message: "API route not found" });
 });
 
-app.use(storeRouter);
-app.use("/host", requireHost, hostRouter);
-app.use(authRouter);
-app.use(notFoundRouter);
+// SPA fallback: send React's index.html for any remaining GET request
+// (e.g. direct navigation or refresh on /home/123, /login, or an unknown URL)
+// so React Router can render the matching page or NotFoundPage.
+app.use((req, res) => {
+  if (req.method === "GET") {
+    return res.sendFile(path.join(rootPath, "client", "dist", "index.html"));
+  }
+  return res.status(404).json({ message: "Route not found" });
+});
 
+// Global JSON error handler (catches multer upload errors and unexpected server errors)
 app.use((err, req, res, next) => {
   console.error("Unhandled error:", err);
 
@@ -157,54 +118,26 @@ app.use((err, req, res, next) => {
     return next(err);
   }
 
-  // Return JSON errors for /api/* routes (e.g. multer upload errors or unexpected crashes)
-  if (req.path.startsWith("/api")) {
-    if (err instanceof multer.MulterError) {
-      const message =
-        err.code === "LIMIT_FILE_SIZE"
-          ? "Uploaded file is too large. Maximum allowed size is 5MB."
-          : err.message;
-      return res.status(400).json({ message });
-    }
-
-    if (err.message === "Only images are allowed") {
-      return res.status(400).json({ message: err.message });
-    }
-
-    return res.status(err.status || 500).json({
-      message: isProduction
-        ? "Something went wrong. Please try again later."
-        : err.message || "Internal server error",
-    });
-  }
-
+  // Return a 400 JSON error if multer rejected the upload (e.g. file exceeds 5MB)
   if (err instanceof multer.MulterError) {
     const message =
       err.code === "LIMIT_FILE_SIZE"
         ? "Uploaded file is too large. Maximum allowed size is 5MB."
         : err.message;
-    return res
-      .status(400)
-      .send(
-        `<h1>Upload Error</h1><p>${message}</p><a href="javascript:history.back()">Go Back</a>`,
-      );
+    return res.status(400).json({ message });
   }
 
+  // Return a 400 JSON error when our custom fileFilter rejects non-image uploads
   if (err.message === "Only images are allowed") {
-    return res
-      .status(400)
-      .send(
-        `<h1>Upload Error</h1><p>${err.message}</p><a href="javascript:history.back()">Go Back</a>`,
-      );
+    return res.status(400).json({ message: err.message });
   }
 
-  res
-    .status(err.status || 500)
-    .send(
-      isProduction
-        ? "<h1>Something went wrong</h1><p>Please try again later.</p><a href='/home'>Go Home</a>"
-        : `<h1>Server Error</h1><p>${err.message}</p><a href='/home'>Go Home</a>`,
-    );
+  // Hide internal error details in production; surface err.message during development
+  return res.status(err.status || 500).json({
+    message: isProduction
+      ? "Something went wrong. Please try again later."
+      : err.message || "Internal server error",
+  });
 });
 
 mongoose
