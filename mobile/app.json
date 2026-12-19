@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "StayNest",
+    "slug": "staynest",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "newArchEnabled": false,
+    "android": {
+      "package": "com.mustafaofficial.staynest",
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.CAMERA"
+      ],
+      "allowBackup": false
+    },
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#063a38"
+    },
+    "icon": "./icon.png"
+  }
+}
