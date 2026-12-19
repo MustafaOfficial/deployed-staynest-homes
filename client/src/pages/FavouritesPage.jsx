@@ -1,10 +1,10 @@
-import { fetchApi } from "../api.js";
-import { useEffect, useState } from "react";
+import { apiDelete } from "../api.js";
+import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import HomeCard from "../components/HomeCard.jsx";
 import {
   removeFavouriteItem,
-  setFavourites,
+  loadFavourites,
 } from "../store/favouritesSlice.js";
 import styles from "./FavouritesPage.module.css";
 import listStyles from "./HomeListPage.module.css";
@@ -12,8 +12,8 @@ import listStyles from "./HomeListPage.module.css";
 /**
  * FavouritesPage — `/favourites` page (protected by ProtectedRoute).
  *
- * Fetches the logged-in user's favourite homes from `/api/favourites` on mount,
- * stores them in Redux (`state.favourites.items`), and lets the user remove a home
+ * Reads the favourite homes loaded by App from `/api/favourites`,
+ * and lets the user remove a home
  * immediately via `DELETE /api/favourites/:homeId`.
  */
 function FavouritesPage() {
@@ -21,70 +21,32 @@ function FavouritesPage() {
   // Read the current list of favourite homes from the Redux favourites slice
   const favourites = useSelector((state) => state.favourites.items);
 
-  // Local UI state for initial fetch loading and error feedback
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    async function loadFavourites() {
-      try {
-        const res = await fetchApi("/api/favourites");
-        const data = await res.json();
-
-        if (!res.ok) {
-          setError(data.message || "Could not load favourites.");
-          return;
-        }
-
-        // Save the populated homes array into Redux
-        dispatch(setFavourites(data.homes));
-      } catch {
-        setError("Could not load favourites.");
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    loadFavourites();
-  }, [dispatch]);
-
-  // Remove a home on the backend first, then drop it from Redux state so the card disappears immediately
+  const { userId, error, requestId } = useSelector((state) => state.favourites);
+  const [failure, setFailure] = useState("");
+  const [removing, setRemoving] = useState(null);
   async function handleRemove(homeId) {
+    setFailure("");
+    setRemoving(homeId);
     try {
-      const res = await fetchApi("/api/favourites/" + homeId, {
-        method: "DELETE",
-      });
-
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        setError(data.message || "Could not remove home from favourites.");
-        return;
-      }
-
-      dispatch(removeFavouriteItem(homeId));
-    } catch {
-      setError("Could not remove home from favourites.");
+      await apiDelete("/api/favourites/" + homeId);
+      dispatch(removeFavouriteItem({ userId, homeId }));
+    } catch (err) {
+      setFailure(err.message);
+    } finally {
+      setRemoving(null);
     }
   }
-
-  if (loading) {
-    return (
-      <main className={listStyles.main}>
-        <p className={listStyles.statusText}>Loading...</p>
-      </main>
-    );
-  }
-
-  if (error) {
-    return (
-      <main className={listStyles.main}>
-        <p className={listStyles.errorText}>{error}</p>
-      </main>
-    );
-  }
-
+  if (requestId && !favourites.length)
+    return <main className={listStyles.main}>Loading favourites…</main>;
   return (
     <main className={listStyles.main}>
+      {failure && <p role="alert">{failure}</p>}
+      {error && (
+        <div className="tools" role="alert">
+          {error}
+          <button onClick={() => dispatch(loadFavourites())}>Retry</button>
+        </div>
+      )}
       {/* Section header with title and dynamic favourite count badge */}
       <div className={listStyles.header}>
         <h1 className={listStyles.title}>Here are your Favourites</h1>
@@ -101,6 +63,7 @@ function FavouritesPage() {
               <button
                 type="button"
                 className={styles.removeButton}
+                disabled={!!removing}
                 onClick={() => handleRemove(home._id)}
               >
                 <svg
@@ -123,7 +86,7 @@ function FavouritesPage() {
         </div>
       ) : (
         <div className={listStyles.emptyState}>
-          <p className={listStyles.emptyText}>
+          <p hidden={Boolean(error)} className={listStyles.emptyText}>
             No homes marked as favourite yet.
           </p>
         </div>

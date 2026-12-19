@@ -1,3 +1,4 @@
+const { availability, today, isPrice } = require("../../utils/stays");
 const Home = require("../../Models/home");
 exports.getHomes = async (req, res) => {
   const { q = "", max = "", page = 1 } = req.query;
@@ -7,12 +8,16 @@ exports.getHomes = async (req, res) => {
       q
         .trim()
         .slice(0, 80)
-        .replace(/[^\p{L}\p{N} ]/gu, (c) => "\\" + c),
+        .replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
       "i",
     );
     match.$or = [{ location: search }, { name: search }];
   }
-  if (Number(max) > 0)
+  if (
+    typeof max === "string" &&
+    Number.isFinite(Number(max)) &&
+    Number(max) > 0
+  )
     match.$expr = {
       $lte: [
         { $convert: { input: "$price", to: "double", onError: Infinity } },
@@ -21,7 +26,7 @@ exports.getHomes = async (req, res) => {
     };
   const total = await Home.countDocuments(match);
   const pages = Math.max(1, Math.ceil(total / 9));
-  const current = Math.min(pages, Math.max(1, parseInt(page) || 1));
+  const current = Math.min(pages, Math.max(1, Number.parseInt(page, 10) || 1));
   const homes = await Home.find(match)
     .sort({ _id: -1 })
     .skip((current - 1) * 9)
@@ -42,6 +47,7 @@ exports.getHomeById = async (req, res) => {
     : null;
   if (!doc) return res.status(404).json({ message: "Home not found." });
   const { stays = [], ...home } = doc;
+  const day = today();
   const reviews = stays
     .filter((s) => s.stars)
     .map(({ stars, review }) => ({ stars, review }));
@@ -49,9 +55,9 @@ exports.getHomeById = async (req, res) => {
     home: {
       ...home,
       reviews,
-      unavailable: stays
-        .filter((s) => s.departure > new Date().toISOString().slice(0, 10))
-        .map(({ arrival, departure }) => ({ arrival, departure })),
+      today: day,
+      bookable: isPrice(home.price),
+      unavailable: availability(stays, day),
     },
   });
 };

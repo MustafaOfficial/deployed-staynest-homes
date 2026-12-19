@@ -1,40 +1,8 @@
-### 1. What happens when a photo is broken?
-Suppose a home has `photoUrl = "/uploads/missing.jpg"`.
-- The browser tries to load `/uploads/missing.jpg`.
-- The file isn't there → loading **fails**.
-- Because it failed, the browser triggers `onError`.
-- Inside `onError`, we do:
-  ```js
-  e.currentTarget.src = FALLBACK_IMAGE_URL;
-  ```
-  (`e.currentTarget` just means **this `<img>` tag**, the same as `this` in `home-list.ejs`).
-- Now the `<img>` switches to the default Unsplash house photo instead of showing a ugly broken-image icon.
+## Broken photos and React event handlers
 
-### 2. What is the "infinite loop" problem?
-Now imagine your internet is down, so **even the backup Unsplash photo fails to load**.
+A legacy listing may refer to a missing file under `/uploads`. Replacing the image URL with another remote image can trigger a second error. Assigning `element.onerror = null` does not reliably remove the React event handler.
 
-Without turning off the error handler, this happens:
-1. Original photo fails → `onError` runs → sets `src` to backup photo.
-2. Backup photo fails → `onError` runs **again** → sets `src` to backup photo again.
-3. Backup photo fails → `onError` runs **again** → sets `src` to backup photo again...
-4. Repeats forever!
-
-### 3. Why `e.currentTarget.onerror = null;` is there
-Setting `onerror = null` means: **"remove this error handler so it only tries the backup photo ONCE, and if the backup also fails, stop trying."**
-
-In your old `home-list.ejs`:
-```html
-onerror="this.onerror=null; this.src='https://...'"
-```
-And in `HomeCard.jsx`, we wrote the exact React version of that same line:
-```jsx
-onError={(e) => {
-  e.currentTarget.onerror = null;          // "don't run again"
-  e.currentTarget.src = FALLBACK_IMAGE_URL; // "switch to backup photo"
-}}
-```
-
----
+`HomePhoto` remembers which URL failed. It renders a local placeholder without an image request until a different URL is provided. After a host replaces a photo, its URL changes and the component can load the new file.
 
 ## Passing Data Between Routes with `navigate(..., { state })`
 

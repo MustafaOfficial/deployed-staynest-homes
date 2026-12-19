@@ -57,7 +57,9 @@
   color: #ffffff;
   background-color: var(--rose-600);
   box-shadow: 0 4px 6px -1px rgba(225, 29, 72, 0.2);
-  transition: background-color 150ms ease, transform 150ms ease;
+  transition:
+    background-color 150ms ease,
+    transform 150ms ease;
 }
 
 .ctaButton:hover {
@@ -87,7 +89,9 @@
   background-color: #eff6ff;
   padding: 0.5rem 0.75rem;
   border-radius: 0.5rem;
-  transition: background-color 0.15s ease, transform 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    transform 0.15s ease;
 }
 
 .editLink:hover {
@@ -119,7 +123,9 @@
   border: none;
   border-radius: 0.5rem;
   cursor: pointer;
-  transition: background-color 0.15s ease, transform 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    transform 0.15s ease;
 }
 
 .deleteButton:hover {
@@ -128,4 +134,19 @@
 
 .deleteButton:active {
   transform: scale(0.95);
+}
+.calendar {
+  flex-basis: 100%;
+  font-size: 0.85rem;
+  color: var(--slate-600);
+  padding: 0.6rem;
+  background: var(--slate-50);
+  border-radius: 0.5rem;
+}
+.calendar summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.calendar p {
+  margin-top: 0.5rem;
 }

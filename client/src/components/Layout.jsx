@@ -1,4 +1,4 @@
-import { Outlet, useNavigation } from "react-router-dom";
+import { Outlet, ScrollRestoration, useNavigation } from "react-router-dom";
 import Navbar from "./Navbar.jsx";
 
 // Shared page wrapper rendered around every route nested under <Route element={<Layout />}>.
@@ -11,6 +11,7 @@ function Layout() {
       <Navbar />
       {navigation.state === "loading" && <progress aria-label="Loading page" />}
       <Outlet />
+      <ScrollRestoration />
     </>
   );
 }

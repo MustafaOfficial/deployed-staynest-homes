@@ -1,47 +1,23 @@
+import { useSelector } from "react-redux";
 import FavouriteButton from "../components/FavouriteButton";
 import useHome from "../useHome";
 import { Link } from "react-router-dom";
 import styles from "./HomeDetailPage.module.css";
 
-// Default house photo used when a home has an empty photoUrl or its image fails to load
-const FALLBACK_IMAGE_URL =
-  "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=1600&q=80";
-
+import HomePhoto from "../components/HomePhoto";
 /**
  * HomeDetailPage — `/home/:homeId` page displaying a single home's photo,
  * location, description, nightly rate, and a Reserve Now link.
  */
 function HomeDetailPage() {
-  const { home, homeId, error } = useHome();
-
-  if (error) {
-    return (
-      <main className={styles.main}>
-        <p className={styles.errorText}>{error}</p>
-      </main>
-    );
-  }
-
-  // Covers the brief render while navigating away on a 404
-  if (!home) {
-    return null;
-  }
-
+  const { home, homeId } = useHome();
+  const isHost = useSelector((state) => state.auth.user?.role === "host");
   return (
     <main className={styles.main}>
       <div className={styles.card}>
         {/* Left: Image Panel with overlaid Back button and price badge */}
         <div className={styles.imagePanel}>
-          <img
-            src={home.photoUrl || FALLBACK_IMAGE_URL}
-            alt={home.name}
-            className={styles.image}
-            onError={(e) => {
-              // Retry with the fallback only once.
-              if (e.currentTarget.src === FALLBACK_IMAGE_URL) return;
-              e.currentTarget.src = FALLBACK_IMAGE_URL;
-            }}
-          />
+          <HomePhoto className={styles.image} home={home} />
 
           <Link to="/home" className={styles.backButton}>
             <svg
@@ -147,22 +123,30 @@ function HomeDetailPage() {
           {/* Bottom: Action Buttons (FavouriteButton renders for logged-in guests only) */}
           <div className={styles.actions}>
             <FavouriteButton home={home} />
-            <Link to={`/reserve/${home._id}`} className={styles.reserveLink}>
-              <svg
-                className={styles.icon}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                />
-              </svg>
-              Reserve Now
-            </Link>
+            {!isHost &&
+              (home.bookable ? (
+                <Link
+                  to={`/reserve/${home._id}`}
+                  className={styles.reserveLink}
+                >
+                  <svg
+                    className={styles.icon}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                    />
+                  </svg>
+                  Reserve Now
+                </Link>
+              ) : (
+                <p>Reservations are unavailable for this listing.</p>
+              ))}
           </div>
         </div>
       </div>

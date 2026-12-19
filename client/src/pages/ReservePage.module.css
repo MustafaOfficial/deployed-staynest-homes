@@ -5,18 +5,6 @@
   padding: 2.5rem 1rem;
 }
 
-/* Loading and error feedback text */
-.statusText {
-  color: var(--slate-500);
-  font-size: 0.95rem;
-}
-
-.errorText {
-  color: var(--red-600);
-  font-size: 0.95rem;
-  font-weight: 500;
-}
-
 /* Main white reservation card */
 .card {
   background-color: #ffffff;
@@ -88,12 +76,6 @@
   color: var(--slate-900);
 }
 
-.summaryLocation {
-  font-size: 0.75rem;
-  color: var(--slate-500);
-  margin-top: 0.125rem;
-}
-
 .summaryPrice {
   font-size: 0.875rem;
   font-weight: 700;
@@ -105,21 +87,6 @@
 .actions {
   display: flex;
   gap: 0.75rem;
-}
-
-.primaryButton {
-  flex: 1;
-  text-align: center;
-  padding: 0.625rem 1rem;
-  border-radius: 0.75rem;
-  font-weight: 600;
-  color: #ffffff;
-  background-color: var(--rose-600);
-  transition: background-color 150ms ease;
-}
-
-.primaryButton:hover {
-  background-color: var(--rose-700);
 }
 
 /* --slate-700 is not defined in global.css, so #334155 is used directly */
@@ -134,4 +101,61 @@
 
 .secondaryButton:hover {
   background-color: var(--slate-200);
+}
+.card {
+  overflow-wrap: anywhere;
+}
+.title {
+  margin-bottom: 1rem;
+}
+.dates {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 1rem 0;
+}
+.dates label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.dates input {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  font-size: 1rem;
+  padding: 0.625rem 0.5rem;
+  background: white;
+  border-radius: 0.5rem;
+  border: 1px solid var(--slate-300);
+  margin-top: 0.4rem;
+}
+.dates :is(button, p, .total) {
+  grid-column: 1/-1;
+}
+.total {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.calendar {
+  font-size: 0.9rem;
+  color: var(--slate-600);
+}
+.calendar summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.actions a {
+  flex: 1;
+  text-align: center;
+  padding: 0.7rem 0.5rem;
+  font-size: 0.9rem;
+}
+@media (max-width: 480px) {
+  .dates {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .actions {
+    flex-direction: column;
+  }
 }

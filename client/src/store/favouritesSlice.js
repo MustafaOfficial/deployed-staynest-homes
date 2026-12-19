@@ -1,47 +1,51 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import { apiGet } from "../api.js";
+import { setAuth, clearAuth } from "./authSlice.js";
 
-/**
- * Initial favourites state shared across the app.
- *
- * - items: Array of home objects that the logged-in user has saved to their
- *   favourites list (returned by GET /api/favourites).
- */
-const initialState = {
-  items: [],
-};
+// Ignore a slow response if a save, removal or account change overtook it.
+const initialState = { items: [], userId: null, requestId: null, error: null };
+export const loadFavourites = createAsyncThunk(
+  "favourites/load",
+  async (_, { signal }) => (await apiGet("/api/favourites", signal)).homes,
+);
 
-/**
- * Redux Toolkit slice for favourites state ("favourites").
- *
- * Uses plain synchronous reducers (`setFavourites` and `removeFavouriteItem`) instead of async thunks. Pages call `fetch()` directly and dispatch one of
- * these actions with the result.
- */
 const favouritesSlice = createSlice({
   name: "favourites",
   initialState,
-  extraReducers: (builder) =>
-    builder
-      .addCase("auth/clearAuth", () => initialState)
-      .addCase("auth/setAuth", () => initialState),
   reducers: {
-    addFavouriteItem(state, { payload }) {
-      if (!state.items.some((h) => h._id === payload._id))
-        state.items.push(payload);
+    addFavouriteItem(state, { payload: { userId, home } }) {
+      if (state.userId !== userId) return;
+      state.requestId = null;
+      if (!state.items.some((h) => h._id === home._id)) state.items.push(home);
     },
-    // Replace the list of favourite homes with the array fetched from /api/favourites
-    setFavourites: function (state, action) {
-      state.items = action.payload;
-    },
-    // Remove a single home from state.items by its _id after DELETE /api/favourites/:homeId
-    removeFavouriteItem: function (state, action) {
-      state.items = state.items.filter((home) => home._id !== action.payload);
+    removeFavouriteItem(state, { payload: { userId, homeId } }) {
+      if (state.userId !== userId) return;
+      state.requestId = null;
+      state.items = state.items.filter((h) => h._id !== homeId);
     },
   },
+  extraReducers: (builder) =>
+    builder
+      .addCase(clearAuth, () => initialState)
+      .addCase(setAuth, (_, action) => ({
+        ...initialState,
+        userId: action.payload.user?._id ?? null,
+      }))
+      .addCase(loadFavourites.pending, (state, action) => {
+        state.requestId = action.meta.requestId;
+        state.error = null;
+      })
+      .addCase(loadFavourites.fulfilled, (state, action) => {
+        if (state.requestId !== action.meta.requestId) return;
+        state.requestId = null;
+        state.items = action.payload;
+      })
+      .addCase(loadFavourites.rejected, (state, action) => {
+        if (state.requestId !== action.meta.requestId) return;
+        state.requestId = null;
+        if (!action.meta.aborted) state.error = action.error.message;
+      }),
 });
-
-// Export action creators so FavouritesPage can dispatch them
-export const { addFavouriteItem, setFavourites, removeFavouriteItem } =
+export const { addFavouriteItem, removeFavouriteItem } =
   favouritesSlice.actions;
-
-// Export the reducer so store.js can mount it under `favourites`
 export default favouritesSlice.reducer;

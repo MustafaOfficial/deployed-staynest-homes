@@ -1,34 +1,41 @@
-// Shared internal helper that wraps native fetch():
-// 1. Sends the HTTP request (cookies are included automatically for same-origin / Vite-proxied URLs).
-// 2. Parses the JSON response body safely.
-// 3. Throws an Error carrying `status` and `data` when the HTTP status is not 2xx (!res.ok), so pages and Redux thunks can inspect server validation errors or status codes (401, 403, 404, 422).
-async function request(url, options = {}) {
-  const res = await fetchApi(url, options);
-
-  // Parse JSON safely; fall back to an empty object if the body is empty or not valid JSON
-  const data = await res.json().catch(() => ({}));
-
-  if (!res.ok) {
+// All API paths are same-origin so the browser manages the session cookie.
+// Preserve field errors for React Hook Form and the status for route loaders.
+async function request(url, options) {
+  let response;
+  try {
+    response = await fetch(url, options);
+  } catch (cause) {
+    if (cause.name === "AbortError") throw cause;
+    throw new Error("Could not connect to StayNest. Please try again.", {
+      cause,
+    });
+  }
+  // A bad password at login is different from an expired protected session.
+  if (response.status === 401 && !url.startsWith("/api/auth/")) {
+    window.dispatchEvent(new Event("sessionexpired"));
+  }
+  const data = await response.json().catch(() => null);
+  if (!response.ok || data === null) {
     const error = new Error(
-      data.message || `Request failed with status ${res.status}`,
+      data?.message ||
+        data?.errors?.[0]?.msg ||
+        "Could not complete this request. Please retry.",
     );
-    error.status = res.status;
+    error.status = response.status;
     error.data = data;
     throw error;
   }
-
   return data;
 }
 
-// Send a GET request and return the parsed JSON object (e.g. apiGet("/api/homes"))
-export function apiGet(url) {
-  return request(url);
+export function apiGet(url, signal) {
+  return request(url, { signal });
 }
 
-// Send a POST request with an optional JSON body (e.g. login, signup, logout, add favourite)
-export function apiPost(url, body) {
+export function apiPost(url, body, signal) {
   return request(url, {
     method: "POST",
+    signal,
     ...(body !== undefined && {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
@@ -36,35 +43,11 @@ export function apiPost(url, body) {
   });
 }
 
-// Send a PUT request with an optional JSON body
-export function apiPut(url, body) {
-  return request(url, {
-    method: "PUT",
-    ...(body !== undefined && {
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    }),
-  });
-}
-
-// Send a DELETE request (e.g. remove favourite or delete host home)
 export function apiDelete(url) {
   return request(url, { method: "DELETE" });
 }
 
-// Send a multipart/form-data request (POST or PUT) for host forms that include photo uploads.
-// Note: Do NOT set the Content-Type header manually here — the browser automatically sets
-// `multipart/form-data; boundary=...` so Express/Multer can read the uploaded file and fields.
+// The browser supplies the multipart boundary for FormData.
 export function apiSendForm(method, url, formData) {
-  return request(url, {
-    method,
-    body: formData,
-  });
-}
-
-export async function fetchApi(url, options = {}) {
-  const response = await fetch(url, options);
-  if (response.status === 401 && !url.startsWith("/api/auth/"))
-    window.dispatchEvent(new Event("sessionexpired"));
-  return response;
+  return request(url, { method, body: formData });
 }

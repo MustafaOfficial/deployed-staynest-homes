@@ -1,4 +1,4 @@
-import { fetchApi } from "../api.js";
+import { apiPost } from "../api.js";
 import { useState } from "react";
 import { addFavouriteItem } from "../store/favouritesSlice";
 import { useDispatch, useSelector } from "react-redux";
@@ -17,6 +17,8 @@ function FavouriteButton({ home }) {
   const role = useSelector((state) => state.auth.user?.role);
 
   // Track request progress and whether the home was just saved
+  const userId = useSelector((s) => s.auth.user?._id);
+  const loading = useSelector((s) => Boolean(s.favourites.requestId));
   const [saving, setSaving] = useState(false);
   const dispatch = useDispatch();
   const saved = useSelector((s) =>
@@ -32,16 +34,9 @@ function FavouriteButton({ home }) {
   async function handleAddFavourite() {
     setSaving(true);
     try {
-      const res = await fetchApi("/api/favourites", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ homeId: home._id }),
-      });
-
-      if (res.ok) {
-        dispatch(addFavouriteItem(home));
-        setFailed(false);
-      } else setFailed(true);
+      await apiPost("/api/favourites", { homeId: home._id });
+      dispatch(addFavouriteItem({ home, userId }));
+      setFailed(false);
     } catch {
       setFailed(true);
     } finally {
@@ -53,9 +48,10 @@ function FavouriteButton({ home }) {
     <button
       type="button"
       className={styles.button}
-      title="Add to Favorites"
+      title={saved ? "Saved to favourites" : "Add to favourites"}
       onClick={handleAddFavourite}
-      disabled={saving || saved}
+      disabled={saving || saved || loading}
+      aria-pressed={saved}
     >
       <svg
         className={styles.icon}

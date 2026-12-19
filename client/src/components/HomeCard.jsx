@@ -1,10 +1,7 @@
 import { Link } from "react-router-dom";
 import styles from "./HomeCard.module.css";
 
-// Default house photo used when a home has an empty photoUrl or its image fails to load
-const FALLBACK_IMAGE_URL =
-  "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=800&q=80";
-
+import HomePhoto from "../components/HomePhoto";
 /**
  * HomeCard — reusable display card for a single home listing.
  *
@@ -18,16 +15,7 @@ function HomeCard({ home, children }) {
     <div className={styles.card}>
       {/* Cover image container with 16:9 aspect ratio and fallback for missing/broken photos */}
       <div className={styles.imageWrap}>
-        <img
-          src={home.photoUrl || FALLBACK_IMAGE_URL}
-          alt={home.name}
-          className={styles.image}
-          // Note: see "Image onError Fallback" in ../../NOTES.md:1
-          onError={(e) => {
-            if (e.currentTarget.src === FALLBACK_IMAGE_URL) return;
-            e.currentTarget.src = FALLBACK_IMAGE_URL;
-          }}
-        />
+        <HomePhoto className={styles.image} home={home} loading="lazy" />
       </div>
 
       {/* Card body: top info block + bottom price & actions footer */}

@@ -1,4 +1,4 @@
-import { fetchApi } from "../api.js";
+import { apiPost } from "../api.js";
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, NavLink, useNavigate } from "react-router-dom";
@@ -37,15 +37,18 @@ function Navbar() {
   // Logs the user out: asks Express to destroy the session, clears Redux auth
   // state so the navbar updates instantly, then sends the user to /login.
   const [failed, setFailed] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
   async function handleLogout() {
+    setLoggingOut(true);
     try {
-      const res = await fetchApi("/api/auth/logout", { method: "POST" });
-      if (!res.ok) throw Error();
+      await apiPost("/api/auth/logout");
       setFailed(false);
     } catch {
+      setLoggingOut(false);
       setFailed(true);
       return;
     }
+    setLoggingOut(false);
     dispatch(clearAuth());
     navigate("/login");
   }
@@ -93,6 +96,7 @@ function Navbar() {
             <button
               type="button"
               className={styles.logoutButton}
+              disabled={loggingOut}
               onClick={handleLogout}
             >
               Logout

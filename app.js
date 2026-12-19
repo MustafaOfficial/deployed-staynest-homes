@@ -129,11 +129,6 @@ app.use((err, req, res, next) => {
     return res.status(400).json({ message });
   }
 
-  // Return a 400 JSON error when our custom fileFilter rejects non-image uploads
-  if (err.message === "Only images are allowed") {
-    return res.status(400).json({ message: err.message });
-  }
-
   // Hide internal error details in production; surface err.message during development
   return res.status(err.status || 500).json({
     message: isProduction

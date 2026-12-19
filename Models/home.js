@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const { deletePhoto } = require("../utils/uploadUtil");
+const { isPrice } = require("../utils/stays");
 const { Schema } = mongoose;
 const stay = new Schema({
   guest: { type: Schema.Types.ObjectId, required: true },
@@ -11,13 +12,17 @@ const stay = new Schema({
 });
 const homeSchema = new Schema({
   // Legacy listings remain public but read-only until ownership is verified.
-  owner: { type: Schema.Types.ObjectId, ref: "User", index: true },
+  owner: {
+    type: Schema.Types.ObjectId,
+    ref: "User",
+    index: true,
+    select: false,
+  },
   name: { type: String, required: true, trim: true, maxlength: 120 },
   price: {
     type: String,
     required: true,
-    match: /^\d{1,7}(\.\d{1,2})?$/,
-    validate: (v) => Number(v) > 0,
+    validate: isPrice,
   },
   location: { type: String, required: true, trim: true, maxlength: 150 },
   description: { type: String, maxlength: 4000 },

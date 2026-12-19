@@ -21,7 +21,7 @@ const initialState = {
  * Redux Toolkit slice for authentication state ("auth").
  *
  * We use plain synchronous reducers (setAuth / clearAuth) instead of async thunks
- * or extraReducers. Components (App, LoginPage, Navbar) call fetch() directly
+ * or extraReducers. Components (App, LoginPage, Navbar) use the API helpers
  * and dispatch one of these simple actions with the result.
  */
 const authSlice = createSlice({

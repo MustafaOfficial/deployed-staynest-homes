@@ -160,6 +160,14 @@ exports.postSignup = async (req, res) => {
       message: "Account created successfully. Please log in.",
     });
   } catch (err) {
+    if (err.code === 11000)
+      return res
+        .status(409)
+        .json({
+          errors: [
+            { path: "email", msg: "An account with this email already exists" },
+          ],
+        });
     console.error("Server error during API signup:", err);
     return res.status(500).json({
       message:

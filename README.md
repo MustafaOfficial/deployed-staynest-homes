@@ -1,6 +1,10 @@
 # StayNest Homes
 
-Express serves a Vite React application with React Router data loaders, Redux Toolkit, and MongoDB sessions.
+Express serves a Vite React application with React Router data loaders, Redux Toolkit and MongoDB sessions.
+
+- Search by listing name or location, cap the nightly rate and browse nine homes at a time.
+- Guests can save favourites, reserve available dates, cancel future stays and rate completed stays.
+- Hosts can manage their own listings and see reserved dates without accessing guest account information.
 
 ## Render
 
@@ -8,7 +12,9 @@ Use the repository root, Node 22.12+ or 24, build with `npm ci && npm run build`
 
 New photos are stored in MongoDB with their listing, up to 5 MB each. Monitor database storage. Before deploying, back up any existing uploads directory. Old /uploads links still work if the files remain available. Git does not contain these files. Restore missing files from backups or replace them after verifying ownership.
 
-Legacy listings without owner IDs remain visible. Only assign an owner in MongoDB after verifying the host and listing, using the host's User ObjectId for the owner field. Never infer ownership from signup order. Do not run old writers alongside this branch, as they do not enforce ownership or preserve booking history on deletion.
+Legacy listings without owner IDs remain visible. A valid nightly price allows booking, but these homes will not appear on a host dashboard until an owner is assigned. Missing photos use a local placeholder. Only assign an owner in MongoDB after verifying the host and listing, using the host's User ObjectId for the owner field. Never infer ownership from signup order. Do not run old writers alongside this branch, as they do not enforce ownership or preserve booking history on deletion.
+
+A switch from `react-refactoring` to `codex_improvements` requires no new environment variables or third-party accounts. The build and start commands are unchanged.
 
 ## Booking rules
 

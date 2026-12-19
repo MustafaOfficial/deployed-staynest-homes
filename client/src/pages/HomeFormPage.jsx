@@ -1,4 +1,4 @@
-import { fetchApi } from "../api.js";
+import { apiGet, apiSendForm } from "../api.js";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate, useParams } from "react-router-dom";
@@ -8,14 +8,7 @@ import styles from "./HomeFormPage.module.css";
  * HomeFormPage — shared by `/host/add-home` and `/host/edit-home/:homeId`
  * (protected by HostRoute).
  *
- * Step 11.3: Static JSX markup for Add mode matching `views/host/edit-home.ejs`.
- * Step 11.4: React Hook Form validation and multipart `FormData` submission
- * to `POST /api/host/homes` for Add mode.
- * Step 11.6: Edit mode detection via `:homeId`, fetching `/api/homes/:homeId`,
- * prefilling fields with `reset()`, and updating the heading and button text.
- * Step 11.7: Edit-mode photo preview with Replace / Delete (Undo) toggle.
- * Step 11.8: Edit-mode submission via `PUT /api/host/homes/:homeId` with
- * optional `removePhoto: "on"` and redirect to `/host/host-home-list`.
+ * An edit fetches only host-owned listings. A replacement photo is optional.
  */
 function HomeFormPage() {
   // Presence of :homeId in the URL switches the form into Edit mode
@@ -51,27 +44,16 @@ function HomeFormPage() {
       return;
     }
 
+    const controller = new AbortController();
     async function loadHome() {
       setLoading(true);
       setServerError("");
-
       try {
-        const res = await fetchApi("/api/host/homes/" + homeId);
-
-        // Redirect back to the host list if the home does not exist
-        if (res.status === 404) {
-          // Note: see "What `replace` Means in `navigate()` and `<Navigate />`" in ../../NOTES.md:84
-          navigate("/host/host-home-list", { replace: true });
-          return;
-        }
-
-        const data = await res.json();
-
-        if (!res.ok) {
-          setServerError(data.message || "Could not load home details.");
-          return;
-        }
-
+        const data = await apiGet(
+          "/api/host/homes/" + encodeURIComponent(homeId),
+          controller.signal,
+        );
+        if (controller.signal.aborted) return;
         // Prefill the form inputs with the saved home values
         reset({
           name: data.home.name || "",
@@ -85,14 +67,18 @@ function HomeFormPage() {
         setOriginalPhotoUrl(savedPhotoUrl);
         setPreviewUrl(savedPhotoUrl);
         setRemovePhoto(false);
-      } catch {
-        setServerError("Could not load home details.");
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        if (error.status === 404)
+          navigate("/host/host-home-list", { replace: true });
+        else setServerError(error.message);
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     }
 
     loadHome();
+    return () => controller.abort();
   }, [homeId, navigate, reset]);
 
   // Revoke temporary blob: URLs created by URL.createObjectURL when replaced or on unmount
@@ -162,30 +148,15 @@ function HomeFormPage() {
     const method = isEditing ? "PUT" : "POST";
 
     try {
-      // Do not set Content-Type manually so the browser automatically sets the multipart boundary
-      const res = await fetchApi(url, {
-        method,
-        body: formData,
-      });
-
-      const result = await res.json();
-
-      if (!res.ok) {
-        setServerError(
-          result.message ||
-            (isEditing ? "Could not update home." : "Could not add home."),
-        );
-        return;
-      }
-
+      const result = await apiSendForm(method, url, formData);
       if (isEditing) {
         navigate("/host/host-home-list");
       } else {
-        // Note: see "Passing Data Between Routes with navigate(..., { state })" in ../../NOTES.md:39
+        // Pass the new listing directly to the confirmation page.
         navigate("/host/home-added", { state: { home: result.home } });
       }
-    } catch {
-      setServerError("Something went wrong. Please try again.");
+    } catch (error) {
+      setServerError(error.message);
     }
   }
 
@@ -207,7 +178,11 @@ function HomeFormPage() {
         </h2>
 
         {/* Show server-side error banner (e.g. missing photo or validation failure) */}
-        {serverError && <div className={styles.errorBox}>{serverError}</div>}
+        {serverError && (
+          <div role="alert" className={styles.errorBox}>
+            {serverError}
+          </div>
+        )}
 
         <form
           className={styles.form}
@@ -222,6 +197,7 @@ function HomeFormPage() {
             <input
               type="text"
               id="name"
+              maxLength={120}
               placeholder="Enter home name"
               className={`${styles.input} ${errors.name ? styles.inputError : ""}`}
               {...register("name", { required: "Home name is required." })}
@@ -239,7 +215,8 @@ function HomeFormPage() {
             <input
               type="text"
               id="price"
-              placeholder="Enter home Price"
+              inputMode="decimal"
+              placeholder="0.00"
               className={`${styles.input} ${errors.price ? styles.inputError : ""}`}
               {...register("price", {
                 required: "Price is required.",
@@ -261,6 +238,7 @@ function HomeFormPage() {
             <input
               type="text"
               id="location"
+              maxLength={150}
               placeholder="Enter home location"
               className={`${styles.input} ${errors.location ? styles.inputError : ""}`}
               {...register("location", { required: "Location is required." })}
@@ -273,7 +251,7 @@ function HomeFormPage() {
           {/* Photo upload input (PNG or JPEG), hidden in Edit mode when a preview is shown */}
           <div>
             <label htmlFor="photoUrl" className={styles.label}>
-              Home Photo (PNG or JPG)
+              Home Photo (PNG or JPG, up to 5 MB)
             </label>
             <input
               type="file"
@@ -327,6 +305,7 @@ function HomeFormPage() {
             </label>
             <textarea
               id="description"
+              maxLength={4000}
               placeholder="Describe your home"
               rows={4}
               className={styles.textarea}

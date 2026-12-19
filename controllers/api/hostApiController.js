@@ -1,3 +1,4 @@
+const { availability, today } = require("../../utils/stays");
 const Home = require("../../Models/home");
 const { deletePhoto } = require("../../utils/uploadUtil");
 const { randomUUID } = require("node:crypto");
@@ -5,8 +6,19 @@ const owner = (req) => req.session.user._id;
 const filter = (req) => ({ _id: req.params.homeId, owner: owner(req) });
 const missing = (res) =>
   res.status(404).json({ message: "Listing unavailable." });
-exports.getHostHomes = async (req, res) =>
-  res.json({ homes: await Home.find({ owner: owner(req) }).sort({ _id: -1 }) });
+exports.getHostHomes = async (req, res) => {
+  const docs = await Home.find({ owner: owner(req) })
+    .select("+stays")
+    .sort({ _id: -1 })
+    .lean();
+  const day = today();
+  const homes = docs.map(({ stays = [], ...home }) => ({
+    ...home,
+    hasBookings: stays.length > 0,
+    upcoming: availability(stays, day),
+  }));
+  res.json({ homes });
+};
 exports.editDetails = async (req, res) => {
   const home = await Home.findOne(filter(req));
   return home ? res.json({ home }) : missing(res);
@@ -57,12 +69,10 @@ async function save(req, res, editing) {
     return res.json({ home: await Home.findById(old._id) });
   } catch (err) {
     if (err.name !== "ValidationError") throw err;
-    return res
-      .status(422)
-      .json({
-        message:
-          "Check name, location and positive price (up to two decimal places).",
-      });
+    return res.status(422).json({
+      message:
+        "Check name, location and positive price (up to two decimal places).",
+    });
   }
 }
 exports.createHome = (req, res) => save(req, res, false);
@@ -73,11 +83,9 @@ exports.deleteHome = async (req, res) => {
     "stays.0": { $exists: false },
   });
   if (!home)
-    return res
-      .status(409)
-      .json({
-        message:
-          "Listing unavailable or has booking history. Cancel upcoming stays before removal. Completed stays are retained.",
-      });
+    return res.status(409).json({
+      message:
+        "This home is unavailable or has booking history. Refresh your listings.",
+    });
   res.json({ message: "Deleted" });
 };

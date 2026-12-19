@@ -1,7 +1,7 @@
-import { fetchApi } from "./api.js";
+import { apiGet } from "./api.js";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { setFavourites } from "./store/favouritesSlice";
+import { loadFavourites } from "./store/favouritesSlice";
 import {
   Navigate,
   Route,
@@ -9,7 +9,7 @@ import {
   createRoutesFromElements,
   RouterProvider,
 } from "react-router-dom";
-import { loadHome } from "./useHome";
+import { loadHome, loadHomes, reserveHome } from "./useHome";
 import HostRoute from "./components/HostRoute.jsx";
 import Layout from "./components/Layout.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
@@ -26,59 +26,38 @@ import ReservePage from "./pages/ReservePage.jsx";
 import SignupPage from "./pages/SignupPage.jsx";
 import { clearAuth, setAuth } from "./store/authSlice.js";
 
-// Top-level router table mapping every frontend URL path to its page component.
-// All routes are nested inside the pathless <Route element={<Layout />}> so the shared
-// header/navbar renders on every page; ProtectedRoute and HostRoute guard auth/host routes.
+// Restore the session before rendering protected routes.
 function App() {
   const dispatch = useDispatch();
   // Read whether the initial /api/auth/me session check has finished
   const checked = useSelector((state) => state.auth.checked);
 
-  // Run once when the app loads (including after a browser refresh) to ask Express
-  // if the user already has a valid session cookie and restore it into Redux.
   useEffect(() => {
-    async function checkAuth() {
-      try {
-        const res = await fetchApi("/api/auth/me");
-        if (!res.ok) {
-          // If the server responds with an error, treat the user as logged out
-          dispatch(clearAuth());
-          return;
-        }
-
-        const data = await res.json();
-        // Save { isLoggedIn, user } into Redux and mark checked = true
-        dispatch(setAuth(data));
-      } catch {
-        // On a network/parse error, still mark checked = true so the app doesn't hang
-        dispatch(clearAuth());
-      }
-    }
-
+    const controller = new AbortController();
     const expire = () => dispatch(clearAuth());
     window.addEventListener("sessionexpired", expire);
-    checkAuth();
-    return () => window.removeEventListener("sessionexpired", expire);
+    apiGet("/api/auth/me", controller.signal)
+      .then((data) => {
+        if (!controller.signal.aborted) dispatch(setAuth(data));
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) expire();
+      });
+    return () => {
+      controller.abort();
+      window.removeEventListener("sessionexpired", expire);
+    };
   }, [dispatch]);
 
-  // Wait until the initial session check finishes before rendering routes.
-  // This prevents protected routes (added in Phase 7) from redirecting a
-  // logged-in user to /login while /api/auth/me is still in flight.
   const guest = useSelector((s) =>
     s.auth.user?.role === "guest" ? s.auth.user._id : null,
   );
   useEffect(() => {
     if (!guest) return;
-    const controller = new AbortController();
-    fetchApi("/api/favourites", { signal: controller.signal })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (data && !controller.signal.aborted)
-          dispatch(setFavourites(data.homes));
-      })
-      .catch(() => {});
-    return () => controller.abort();
+    const pending = dispatch(loadFavourites());
+    return () => pending.abort();
   }, [guest, dispatch]);
+
   if (!checked) {
     return <p>Loading...</p>;
   }
@@ -89,13 +68,18 @@ const router = createBrowserRouter(
   createRoutesFromElements(
     <Route
       element={<Layout />}
-      errorElement={<p role="alert">Could not load page. Please refresh.</p>}
+      hydrateFallbackElement={<p>Loading...</p>}
+      errorElement={
+        <main className="stay" role="alert">
+          Could not load this page. <a href="/home">Return to homes</a>
+        </main>
+      }
     >
       {/* Redirect the root URL (/) to /home using replace so Back navigation isn't trapped */}
       <Route path="/" element={<Navigate to="/home" replace />} />
 
       {/* Public home browsing & authentication pages */}
-      <Route path="/home" element={<HomeListPage />} />
+      <Route path="/home" loader={loadHomes} element={<HomeListPage />} />
       <Route
         path="/home/:homeId"
         loader={loadHome}
@@ -111,6 +95,7 @@ const router = createBrowserRouter(
         <Route path="/bookings" element={<BookingsPage />} />
         <Route
           path="/reserve/:homeId"
+          action={reserveHome}
           loader={loadHome}
           hydrateFallbackElement={<p>Loading...</p>}
           element={<ReservePage />}

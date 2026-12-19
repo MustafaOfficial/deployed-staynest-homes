@@ -1,4 +1,4 @@
-import { fetchApi } from "../api.js";
+import { apiGet, apiDelete } from "../api.js";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import HomeCard from "../components/HomeCard.jsx";
@@ -17,49 +17,31 @@ function HostHomeListPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const [deleting, setDeleting] = useState(null);
   useEffect(() => {
-    async function loadHostHomes() {
-      try {
-        const res = await fetchApi("/api/host/homes");
-        const data = await res.json();
-
-        if (!res.ok) {
-          setError(data.message || "Could not load your homes.");
-          return;
-        }
-
-        setHomes(data.homes);
-      } catch {
-        setError("Could not load your homes.");
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    loadHostHomes();
+    const controller = new AbortController();
+    apiGet("/api/host/homes", controller.signal)
+      .then((data) => setHomes(data.homes))
+      .catch((err) => {
+        if (!controller.signal.aborted) setError(err.message);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
   }, []);
 
-  // Confirm with the host, delete the home on the backend, and remove it from local state
   async function handleDelete(homeId) {
-    if (!window.confirm("Delete this home?")) {
-      return;
-    }
-
+    if (!window.confirm("Delete this home?")) return;
+    setDeleting(homeId);
+    setError("");
     try {
-      const res = await fetchApi("/api/host/homes/" + homeId, {
-        method: "DELETE",
-      });
-
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        setError(data.message || "Could not delete home.");
-        return;
-      }
-
-      // Drop the deleted home from local state so the card disappears immediately
-      setHomes((prevHomes) => prevHomes.filter((home) => home._id !== homeId));
-    } catch {
-      setError("Could not delete home.");
+      await apiDelete("/api/host/homes/" + homeId);
+      setHomes((homes) => homes.filter((home) => home._id !== homeId));
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setDeleting(null);
     }
   }
 
@@ -71,7 +53,7 @@ function HostHomeListPage() {
     );
   }
 
-  if (error) {
+  if (error && !homes.length) {
     return (
       <main className={listStyles.main}>
         <p className={listStyles.errorText}>{error}</p>
@@ -81,6 +63,7 @@ function HostHomeListPage() {
 
   return (
     <main className={listStyles.main}>
+      {error && <p role="alert">{error}</p>}
       {/* Show the Register Your Home CTA banner only when no homes exist yet */}
       {homes.length === 0 && (
         <div className={styles.ctaCard}>
@@ -108,6 +91,23 @@ function HostHomeListPage() {
         <div className={listStyles.grid}>
           {homes.map((home) => (
             <HomeCard key={home._id} home={home}>
+              {home.hasBookings && (
+                <details className={styles.calendar}>
+                  <summary>
+                    {home.upcoming.length
+                      ? "Reserved dates (" + home.upcoming.length + ")"
+                      : "Booking history"}
+                  </summary>
+                  {home.upcoming.map((stay) => (
+                    <p key={stay.arrival}>
+                      {stay.arrival} – {stay.departure}
+                    </p>
+                  ))}
+                  <p>
+                    Listings with booking history are kept for guests’ records.
+                  </p>
+                </details>
+              )}
               <Link
                 to={"/host/edit-home/" + home._id}
                 className={styles.editLink}
@@ -127,26 +127,29 @@ function HostHomeListPage() {
                 </svg>
                 Edit
               </Link>
-              <button
-                type="button"
-                className={styles.deleteButton}
-                onClick={() => handleDelete(home._id)}
-              >
-                <svg
-                  className={styles.actionIcon}
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  viewBox="0 0 24 24"
+              {!home.hasBookings && (
+                <button
+                  type="button"
+                  className={styles.deleteButton}
+                  disabled={Boolean(deleting)}
+                  onClick={() => handleDelete(home._id)}
                 >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                  />
-                </svg>
-                Delete
-              </button>
+                  <svg
+                    className={styles.actionIcon}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                    />
+                  </svg>
+                  Delete
+                </button>
+              )}
             </HomeCard>
           ))}
         </div>

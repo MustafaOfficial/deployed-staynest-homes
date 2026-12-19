@@ -1,4 +1,4 @@
-import { fetchApi } from "../api.js";
+import { apiPost } from "../api.js";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
@@ -42,60 +42,21 @@ function SignupPage() {
     setServerError("");
 
     try {
-      const serverResponse = await fetchApi("/api/auth/signup", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        // Convert boolean checkbox to "yes" / "" because the backend's notEmpty() check treats `false` as non-empty
-        body: JSON.stringify({
-          ...data,
-          terms: data.terms ? "yes" : "",
-        }),
+      await apiPost("/api/auth/signup", {
+        ...data,
+        terms: data.terms ? "yes" : "",
       });
-
-      const parsedResponse = await serverResponse.json();
-
-      if (!serverResponse.ok) {
-        if (parsedResponse.errors) {
-          // Map express-validator errors onto matching React Hook Form fields;
-          // collect any error whose path is not one of our form fields into a general banner.
-          const knownFields = [
-            "firstName",
-            "lastName",
-            "email",
-            "password",
-            "confirmPassword",
-            "role",
-            "terms",
-          ];
-          const general = [];
-
-          parsedResponse.errors.forEach((err) => {
-            if (knownFields.includes(err.path)) {
-              setError(err.path, { type: "server", message: err.msg });
-            } else {
-              general.push(err.msg);
-            }
-          });
-
-          if (general.length) {
-            setServerError(general.join(" "));
-          }
-        } else {
-          // Fallback for 500 or non-field error responses
-          setServerError(
-            parsedResponse.message || "Signup failed. Please try again.",
-          );
-        }
+      navigate("/login");
+    } catch (error) {
+      if (!error.data?.errors?.length) {
+        setServerError(error.message);
         return;
       }
-
-      // Account created (201): send the user to /login to sign in
-      navigate("/login");
-    } catch {
-      // Network failure or invalid JSON response
-      setServerError(
-        "Network error. Please check your connection and try again.",
-      );
+      for (const { path, msg } of error.data.errors) {
+        if (Object.hasOwn(data, path))
+          setError(path, { type: "server", message: msg });
+        else setServerError(msg);
+      }
     }
   }
 

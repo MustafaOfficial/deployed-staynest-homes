@@ -1,8 +1,8 @@
-import { fetchApi } from "../api.js";
+import { apiPost } from "../api.js";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useDispatch } from "react-redux";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { setAuth } from "../store/authSlice.js";
 // Shared form CSS Module created in Step 6.1
 import styles from "../styles/Form.module.css";
@@ -24,6 +24,7 @@ function LoginPage() {
   // navigate redirects to /home without a full page reload
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const from = useLocation().state?.from;
 
   // register: connects an <input> to React Hook Form (wires up name, ref, onChange, onBlur)
   // handleSubmit: prevents browser reload, runs validation rules, and only calls onSubmit if valid
@@ -41,32 +42,19 @@ function LoginPage() {
     setServerErrors([]);
 
     try {
-      const res = await fetchApi("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
-
-      const result = await res.json();
-
-      if (!res.ok) {
-        // authApiController returns { errors: [{ msg: "..." }] } for 401/422/500 responses
-        if (Array.isArray(result.errors) && result.errors.length > 0) {
-          setServerErrors(result.errors.map((err) => err.msg));
-        } else {
-          setServerErrors([
-            result.message || "Login failed. Please try again.",
-          ]);
-        }
-        return;
-      }
+      const result = await apiPost("/api/auth/login", formData);
 
       // Login succeeded: save the user in Redux so Navbar and protected routes update immediately
       dispatch(setAuth({ user: result.user, isLoggedIn: true }));
-      navigate("/home");
-    } catch {
-      // Network failure or server offline
-      setServerErrors(["Could not connect to the server. Please try again."]);
+      navigate(
+        result.user.role === "guest" &&
+          /^\/(bookings|favourites|reserve\/[a-f0-9]{24})$/i.test(from)
+          ? from
+          : "/home",
+        { replace: true },
+      );
+    } catch (error) {
+      setServerErrors(error.data?.errors?.map((e) => e.msg) ?? [error.message]);
     }
   }
 
@@ -77,7 +65,7 @@ function LoginPage() {
 
         {/* Server-side errors returned by /api/auth/login (matches views/auth/login.ejs) */}
         {serverErrors.map((msg, index) => (
-          <p key={index} className={styles.errorBox}>
+          <p key={index} role="alert" className={styles.errorBox}>
             {msg}
           </p>
         ))}
@@ -92,6 +80,8 @@ function LoginPage() {
           <div>
             <input
               type="email"
+              aria-label="Email"
+              autoComplete="email"
               placeholder="Enter Email"
               className={
                 errors.email
@@ -108,6 +98,8 @@ function LoginPage() {
           <div>
             <input
               type="password"
+              aria-label="Password"
+              autoComplete="current-password"
               placeholder="Enter Password"
               className={
                 errors.password
