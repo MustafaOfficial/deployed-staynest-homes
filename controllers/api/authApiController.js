@@ -34,7 +34,9 @@ exports.postLogin = async (req, res) => {
   // Check results from the reused loginValidation middleware
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
-    return res.status(422).json({ errors: errors.array() });
+    return res
+      .status(422)
+      .json({ errors: errors.array().map(({ path, msg }) => ({ path, msg })) });
   }
 
   try {
@@ -134,7 +136,9 @@ exports.postSignup = async (req, res) => {
   // Check results from the reused signupValidation middleware
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
-    return res.status(422).json({ errors: errors.array() });
+    return res
+      .status(422)
+      .json({ errors: errors.array().map(({ path, msg }) => ({ path, msg })) });
   }
 
   try {
@@ -158,7 +162,8 @@ exports.postSignup = async (req, res) => {
   } catch (err) {
     console.error("Server error during API signup:", err);
     return res.status(500).json({
-      message: "Error while contacting or saving to the server. Please try again.",
+      message:
+        "Error while contacting or saving to the server. Please try again.",
     });
   }
 };

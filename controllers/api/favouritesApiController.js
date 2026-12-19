@@ -35,7 +35,7 @@ exports.getFavourites = async (req, res) => {
  * Uses $addToSet so adding the same home twice won't create duplicates.
  */
 exports.addFavourite = async (req, res) => {
-  const { homeId } = req.body;
+  const { homeId } = req.body || {};
 
   // Reject missing or malformed MongoDB ObjectIds before hitting the database
   if (!mongoose.isValidObjectId(homeId)) {
@@ -43,6 +43,8 @@ exports.addFavourite = async (req, res) => {
   }
 
   try {
+    if (!(await mongoose.model("Home").exists({ _id: homeId })))
+      return res.status(404).json({ message: "Home unavailable." });
     // $addToSet inserts homeId only if it is not already in the favorites array
     await User.findByIdAndUpdate(req.session.user._id, {
       $addToSet: { favorites: homeId },

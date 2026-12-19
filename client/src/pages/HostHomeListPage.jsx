@@ -1,3 +1,4 @@
+import { fetchApi } from "../api.js";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import HomeCard from "../components/HomeCard.jsx";
@@ -19,7 +20,7 @@ function HostHomeListPage() {
   useEffect(() => {
     async function loadHostHomes() {
       try {
-        const res = await fetch("/api/host/homes");
+        const res = await fetchApi("/api/host/homes");
         const data = await res.json();
 
         if (!res.ok) {
@@ -45,7 +46,7 @@ function HostHomeListPage() {
     }
 
     try {
-      const res = await fetch("/api/host/homes/" + homeId, {
+      const res = await fetchApi("/api/host/homes/" + homeId, {
         method: "DELETE",
       });
 

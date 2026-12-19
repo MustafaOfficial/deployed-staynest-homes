@@ -1,5 +1,9 @@
-import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useState } from "react";
+import { useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { apiPost } from "../api";
+import useHome from "../useHome";
+import { Link } from "react-router-dom";
 import styles from "./ReservePage.module.css";
 
 // Default house photo used when a home has an empty photoUrl or its image fails to load
@@ -11,58 +15,31 @@ const FALLBACK_IMAGE_URL =
  * and links to view bookings or browse more homes.
  */
 function ReservePage() {
-  // Read the dynamic :homeId segment from the URL
-  const { homeId } = useParams();
+  const { home, error } = useHome();
   const navigate = useNavigate();
-
-  // Selected home document returned by /api/homes/:homeId ({ home: {...} })
-  const [home, setHome] = useState(null);
-  // True while the fetch for this homeId is in flight
-  const [loading, setLoading] = useState(true);
-  // Holds a user-friendly error message if the request fails
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    async function loadHome() {
-      // Reset state when homeId changes so navigating between homes starts clean
-      setLoading(true);
-      setError("");
-
-      try {
-        const res = await fetch("/api/homes/" + homeId);
-
-        // If the home doesn't exist (or the ID is invalid), redirect to /home
-        if (res.status === 404) {
-          navigate("/home", { replace: true });
-          return;
-        }
-
-        const data = await res.json();
-
-        // Handle other non-2xx responses
-        if (!res.ok) {
-          setError(data.message || "Could not load home for reservation.");
-          return;
-        }
-
-        setHome(data.home);
-      } catch {
-        // Network failure or invalid JSON response
-        setError("Could not load home for reservation.");
-      } finally {
-        setLoading(false);
-      }
+  const guest = useSelector((s) => s.auth.user?.role === "guest");
+  const [today] = useState(() => new Date().toISOString().slice(0, 10));
+  const [arrival, start] = useState(""),
+    [departure, end] = useState(""),
+    [message, notify] = useState(""),
+    [busy, pending] = useState(false);
+  const nights = (Date.parse(departure) - Date.parse(arrival)) / 86400000;
+  async function book(e) {
+    e.preventDefault();
+    pending(true);
+    try {
+      await apiPost("/api/bookings", {
+        homeId: home._id,
+        arrival,
+        departure,
+        price: home.price,
+      });
+      navigate("/bookings");
+    } catch (err) {
+      notify(err.message);
+    } finally {
+      pending(false);
     }
-
-    loadHome();
-  }, [homeId, navigate]);
-
-  if (loading) {
-    return (
-      <main className={styles.main}>
-        <p className={styles.statusText}>Loading...</p>
-      </main>
-    );
   }
 
   if (error) {
@@ -99,8 +76,8 @@ function ReservePage() {
             alt={home.name}
             className={styles.thumbnail}
             onError={(e) => {
-              // Clear onerror first so a failing fallback image cannot trigger an infinite loop
-              e.currentTarget.onerror = null;
+              // Retry with the fallback only once.
+              if (e.currentTarget.src === FALLBACK_IMAGE_URL) return;
               e.currentTarget.src = FALLBACK_IMAGE_URL;
             }}
           />
@@ -111,7 +88,47 @@ function ReservePage() {
           </div>
         </div>
 
-        {/* Navigation actions */}
+        {guest ? (
+          <>
+            <form className="tools" onSubmit={book}>
+              <label>
+                Check-in{" "}
+                <input
+                  type="date"
+                  required
+                  min={today}
+                  value={arrival}
+                  onChange={(e) => start(e.target.value)}
+                />
+              </label>
+              <label>
+                Checkout{" "}
+                <input
+                  type="date"
+                  required
+                  min={arrival}
+                  value={departure}
+                  onChange={(e) => end(e.target.value)}
+                />
+              </label>
+              <button disabled={busy || !(nights > 0)}>
+                Confirm stay{" "}
+                {nights > 0 && "$" + (nights * Number(home.price)).toFixed(2)}
+              </button>
+            </form>
+            <p>
+              Dates use UTC. Cancel before check-in. No payment is collected.
+            </p>
+            {home.unavailable.map((s) => (
+              <p key={s.arrival}>
+                Booked {s.arrival} – {s.departure}
+              </p>
+            ))}
+            {message && <p role="alert">{message}</p>}
+          </>
+        ) : (
+          <p>Sign in as a guest to book.</p>
+        )}
         <div className={styles.actions}>
           <Link to="/bookings" className={styles.primaryButton}>
             View Bookings

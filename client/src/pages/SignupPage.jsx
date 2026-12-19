@@ -1,3 +1,4 @@
+import { fetchApi } from "../api.js";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
@@ -41,7 +42,7 @@ function SignupPage() {
     setServerError("");
 
     try {
-      const serverResponse = await fetch("/api/auth/signup", {
+      const serverResponse = await fetchApi("/api/auth/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         // Convert boolean checkbox to "yes" / "" because the backend's notEmpty() check treats `false` as non-empty

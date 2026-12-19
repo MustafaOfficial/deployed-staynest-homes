@@ -1,3 +1,4 @@
+import { fetchApi } from "../api.js";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate, useParams } from "react-router-dom";
@@ -46,11 +47,7 @@ function HomeFormPage() {
   useEffect(() => {
     if (!homeId) {
       reset({ name: "", price: "", location: "", description: "" });
-      setOriginalPhotoUrl("");
-      setPreviewUrl("");
-      setRemovePhoto(false);
-      setServerError("");
-      setLoading(false);
+
       return;
     }
 
@@ -59,7 +56,7 @@ function HomeFormPage() {
       setServerError("");
 
       try {
-        const res = await fetch("/api/homes/" + homeId);
+        const res = await fetchApi("/api/host/homes/" + homeId);
 
         // Redirect back to the host list if the home does not exist
         if (res.status === 404) {
@@ -166,7 +163,7 @@ function HomeFormPage() {
 
     try {
       // Do not set Content-Type manually so the browser automatically sets the multipart boundary
-      const res = await fetch(url, {
+      const res = await fetchApi(url, {
         method,
         body: formData,
       });
@@ -176,7 +173,7 @@ function HomeFormPage() {
       if (!res.ok) {
         setServerError(
           result.message ||
-            (isEditing ? "Could not update home." : "Could not add home.")
+            (isEditing ? "Could not update home." : "Could not add home."),
         );
         return;
       }
@@ -244,7 +241,12 @@ function HomeFormPage() {
               id="price"
               placeholder="Enter home Price"
               className={`${styles.input} ${errors.price ? styles.inputError : ""}`}
-              {...register("price", { required: "Price is required." })}
+              {...register("price", {
+                required: "Price is required.",
+                validate: (v) =>
+                  (/^\d{1,7}(\.\d{1,2})?$/.test(v) && Number(v) > 0) ||
+                  "Enter a positive price with up to two decimal places.",
+              })}
             />
             {errors.price && (
               <p className={styles.fieldError}>{errors.price.message}</p>

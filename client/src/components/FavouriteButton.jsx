@@ -1,5 +1,7 @@
+import { fetchApi } from "../api.js";
 import { useState } from "react";
-import { useSelector } from "react-redux";
+import { addFavouriteItem } from "../store/favouritesSlice";
+import { useDispatch, useSelector } from "react-redux";
 import styles from "./FavouriteButton.module.css";
 
 /**
@@ -16,7 +18,11 @@ function FavouriteButton({ home }) {
 
   // Track request progress and whether the home was just saved
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const dispatch = useDispatch();
+  const saved = useSelector((s) =>
+    s.favourites.items.some((h) => h._id === home._id),
+  );
+  const [failed, setFailed] = useState(false);
 
   // Only logged-in guests can add homes to favourites
   if (!isLoggedIn || role !== "guest") {
@@ -26,15 +32,18 @@ function FavouriteButton({ home }) {
   async function handleAddFavourite() {
     setSaving(true);
     try {
-      const res = await fetch("/api/favourites", {
+      const res = await fetchApi("/api/favourites", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ homeId: home._id }),
       });
 
       if (res.ok) {
-        setSaved(true);
-      }
+        dispatch(addFavouriteItem(home));
+        setFailed(false);
+      } else setFailed(true);
+    } catch {
+      setFailed(true);
     } finally {
       setSaving(false);
     }
@@ -46,7 +55,7 @@ function FavouriteButton({ home }) {
       className={styles.button}
       title="Add to Favorites"
       onClick={handleAddFavourite}
-      disabled={saving}
+      disabled={saving || saved}
     >
       <svg
         className={styles.icon}
@@ -61,7 +70,13 @@ function FavouriteButton({ home }) {
           d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
         />
       </svg>
-      {saving ? "Saving..." : saved ? "Favorited" : "Favorite"}
+      {saving
+        ? "Saving..."
+        : saved
+          ? "Favorited"
+          : failed
+            ? "Retry"
+            : "Favorite"}
     </button>
   );
 }

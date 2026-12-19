@@ -3,7 +3,7 @@
 // 2. Parses the JSON response body safely.
 // 3. Throws an Error carrying `status` and `data` when the HTTP status is not 2xx (!res.ok), so pages and Redux thunks can inspect server validation errors or status codes (401, 403, 404, 422).
 async function request(url, options = {}) {
-  const res = await fetch(url, options);
+  const res = await fetchApi(url, options);
 
   // Parse JSON safely; fall back to an empty object if the body is empty or not valid JSON
   const data = await res.json().catch(() => ({}));
@@ -60,4 +60,11 @@ export function apiSendForm(method, url, formData) {
     method,
     body: formData,
   });
+}
+
+export async function fetchApi(url, options = {}) {
+  const response = await fetch(url, options);
+  if (response.status === 401 && !url.startsWith("/api/auth/"))
+    window.dispatchEvent(new Event("sessionexpired"));
+  return response;
 }

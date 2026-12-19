@@ -12,4 +12,5 @@ homesApiRouter.get("/", homesApiController.getHomes);
 // Fetch details for a single home by its MongoDB _id
 homesApiRouter.get("/:homeId", homesApiController.getHomeById);
 
+homesApiRouter.get("/photo/:token", homesApiController.photo);
 module.exports = homesApiRouter;

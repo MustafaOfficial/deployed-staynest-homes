@@ -1,7 +1,11 @@
+import { fetchApi } from "../api.js";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import HomeCard from "../components/HomeCard.jsx";
-import { removeFavouriteItem, setFavourites } from "../store/favouritesSlice.js";
+import {
+  removeFavouriteItem,
+  setFavourites,
+} from "../store/favouritesSlice.js";
 import styles from "./FavouritesPage.module.css";
 import listStyles from "./HomeListPage.module.css";
 
@@ -24,7 +28,7 @@ function FavouritesPage() {
   useEffect(() => {
     async function loadFavourites() {
       try {
-        const res = await fetch("/api/favourites");
+        const res = await fetchApi("/api/favourites");
         const data = await res.json();
 
         if (!res.ok) {
@@ -47,7 +51,7 @@ function FavouritesPage() {
   // Remove a home on the backend first, then drop it from Redux state so the card disappears immediately
   async function handleRemove(homeId) {
     try {
-      const res = await fetch("/api/favourites/" + homeId, {
+      const res = await fetchApi("/api/favourites/" + homeId, {
         method: "DELETE",
       });
 

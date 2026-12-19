@@ -1,31 +1,39 @@
-const { default: mongoose } = require("mongoose");
+const mongoose = require("mongoose");
 const { deletePhoto } = require("../utils/uploadUtil");
-
-const homeSchema = new mongoose.Schema({
-  name: { type: String, required: true },
-  price: { type: String, required: true },
-  location: { type: String, required: true },
-  rating: Number,
-  photoUrl: String,
-  description: String,
+const { Schema } = mongoose;
+const stay = new Schema({
+  guest: { type: Schema.Types.ObjectId, required: true },
+  arrival: String,
+  departure: String,
+  total: Number,
+  stars: Number,
+  review: String,
 });
-
-//hook
-homeSchema.post("findOneAndDelete", async function (deletedHome) {
-  console.log("findOneAndDelete is called from the homeShema.post");
-
-  if (!deletedHome) return;
-
-  // remove the image file whenever a home is deleted
-  deletePhoto(deletedHome.photoUrl);
-
-  //remove deleted home from favorites of all users
+const homeSchema = new Schema({
+  // Legacy listings remain public but read-only until ownership is verified.
+  owner: { type: Schema.Types.ObjectId, ref: "User", index: true },
+  name: { type: String, required: true, trim: true, maxlength: 120 },
+  price: {
+    type: String,
+    required: true,
+    match: /^\d{1,7}(\.\d{1,2})?$/,
+    validate: (v) => Number(v) > 0,
+  },
+  location: { type: String, required: true, trim: true, maxlength: 150 },
+  description: { type: String, maxlength: 4000 },
+  photoUrl: String,
+  rating: Number,
+  photo: { type: Buffer, select: false },
+  mime: { type: String, select: false },
+  stays: { type: [stay], select: false },
+});
+homeSchema.index({ photoUrl: 1 });
+homeSchema.index({ "stays.guest": 1 });
+homeSchema.post("findOneAndDelete", async (home) => {
+  if (!home) return;
+  deletePhoto(home.photoUrl);
   await mongoose
     .model("User")
-    .updateMany(
-      { favorites: deletedHome._id },
-      { $pull: { favorites: deletedHome._id } },
-    );
+    .updateMany({ favorites: home._id }, { $pull: { favorites: home._id } });
 });
-
 module.exports = mongoose.model("Home", homeSchema);

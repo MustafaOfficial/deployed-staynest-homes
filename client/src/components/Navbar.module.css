@@ -59,7 +59,9 @@
   line-height: 1.25rem;
   font-weight: 600;
   color: var(--slate-600);
-  transition: background-color 150ms ease, color 150ms ease;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
 }
 
 .link:hover {
@@ -84,7 +86,9 @@
   background: none;
   border: none;
   cursor: pointer;
-  transition: background-color 150ms ease, color 150ms ease;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
 }
 
 .logoutButton:hover {
@@ -101,9 +105,28 @@
   font-weight: 600;
   color: var(--slate-600);
   border: 1px solid var(--slate-300);
-  transition: background-color 150ms ease, color 150ms ease;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
 }
 
 .loginLink:hover {
   background-color: var(--slate-100);
+}
+@media (max-width: 700px) {
+  .container {
+    height: auto;
+    flex-direction: column;
+    padding: 0.5rem;
+  }
+  .nav {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.15rem;
+  }
+  .link,
+  .logoutButton {
+    padding: 0.4rem;
+    font-size: 0.8rem;
+  }
 }

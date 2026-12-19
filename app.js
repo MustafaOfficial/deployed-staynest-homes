@@ -91,6 +91,8 @@ app.use(
 // JSON API routes
 app.use("/api/auth", authApiRouter);
 app.use("/api/homes", homesApiRouter);
+app.use("/api/bookings", isAuth, require("./routes/api/bookings"));
+app.use("/uploads", (req, res) => res.sendStatus(404));
 // Require login (returns JSON 401 if logged out) before accessing favourites
 app.use("/api/favourites", isAuth, favouritesApiRouter);
 // Require login + host role (401 if logged out, 403 if guest) for host routes

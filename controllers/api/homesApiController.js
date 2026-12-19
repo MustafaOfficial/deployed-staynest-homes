@@ -1,52 +1,57 @@
-/**
- * JSON API controller for public home browsing endpoints (/api/homes/*).
- *
- * Mirrors the read-only home queries from storeController.js, but returns
- * JSON payloads for the React frontend instead of rendering EJS templates.
- */
-const mongoose = require("mongoose");
 const Home = require("../../Models/home");
-
-/**
- * GET /api/homes
- * Fetches all home listings from MongoDB and returns them as JSON.
- */
 exports.getHomes = async (req, res) => {
-  try {
-    const homes = await Home.find();
-    return res.json({ homes });
-  } catch (err) {
-    console.error("Error fetching homes in API:", err);
-    return res.status(500).json({
-      message: "Failed to fetch homes. Please try again later.",
-    });
+  const { q = "", max = "", page = 1 } = req.query;
+  const match = {};
+  if (typeof q === "string" && q.trim()) {
+    const search = new RegExp(
+      q
+        .trim()
+        .slice(0, 80)
+        .replace(/[^\p{L}\p{N} ]/gu, (c) => "\\" + c),
+      "i",
+    );
+    match.$or = [{ location: search }, { name: search }];
   }
+  if (Number(max) > 0)
+    match.$expr = {
+      $lte: [
+        { $convert: { input: "$price", to: "double", onError: Infinity } },
+        Number(max),
+      ],
+    };
+  const total = await Home.countDocuments(match);
+  const pages = Math.max(1, Math.ceil(total / 9));
+  const current = Math.min(pages, Math.max(1, parseInt(page) || 1));
+  const homes = await Home.find(match)
+    .sort({ _id: -1 })
+    .skip((current - 1) * 9)
+    .limit(9);
+  res.json({ homes, total, pages, page: current });
 };
-
-/**
- * GET /api/homes/:homeId
- * Fetches a single home by its MongoDB _id.
- * Returns 404 JSON if the ID format is invalid or no matching home exists.
- */
+exports.photo = async (req, res) => {
+  const doc = await Home.findOne({
+    photoUrl: "/api/homes/photo/" + req.params.token,
+  }).select("+photo +mime");
+  if (!doc?.photo) return res.sendStatus(404);
+  res.type(doc.mime).set("X-Content-Type-Options", "nosniff").send(doc.photo);
+};
 exports.getHomeById = async (req, res) => {
-  const { homeId } = req.params;
-
-  // Validate ObjectId format first so malformed IDs return 404 instead of throwing a Mongoose CastError
-  if (!mongoose.Types.ObjectId.isValid(homeId)) {
-    return res.status(404).json({ message: "Home not found." });
-  }
-
-  try {
-    const home = await Home.findById(homeId);
-    if (!home) {
-      return res.status(404).json({ message: "Home not found." });
-    }
-
-    return res.json({ home });
-  } catch (err) {
-    console.error("Error fetching home by ID in API:", err);
-    return res.status(500).json({
-      message: "Failed to fetch home details. Please try again later.",
-    });
-  }
+  const id = req.params.homeId;
+  const doc = /^[a-f\d]{24}$/i.test(id)
+    ? await Home.findById(id).select("+stays").lean()
+    : null;
+  if (!doc) return res.status(404).json({ message: "Home not found." });
+  const { stays = [], ...home } = doc;
+  const reviews = stays
+    .filter((s) => s.stars)
+    .map(({ stars, review }) => ({ stars, review }));
+  res.json({
+    home: {
+      ...home,
+      reviews,
+      unavailable: stays
+        .filter((s) => s.departure > new Date().toISOString().slice(0, 10))
+        .map(({ arrival, departure }) => ({ arrival, departure })),
+    },
+  });
 };

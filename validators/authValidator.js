@@ -70,12 +70,16 @@ const signupValidation = [
 
   // Terms & Conditions
   body("terms")
-    .notEmpty()
+    .equals("yes")
     .withMessage("You must agree to the terms and conditions"),
 ];
 
 const loginValidation = [
-  body("email").trim().notEmpty().withMessage("Email is required"),
+  body("email")
+    .trim()
+    .normalizeEmail()
+    .notEmpty()
+    .withMessage("Email is required"),
   body("password").notEmpty().withMessage("Password is required"),
 ];
 

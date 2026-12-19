@@ -19,7 +19,15 @@ const initialState = {
 const favouritesSlice = createSlice({
   name: "favourites",
   initialState,
+  extraReducers: (builder) =>
+    builder
+      .addCase("auth/clearAuth", () => initialState)
+      .addCase("auth/setAuth", () => initialState),
   reducers: {
+    addFavouriteItem(state, { payload }) {
+      if (!state.items.some((h) => h._id === payload._id))
+        state.items.push(payload);
+    },
     // Replace the list of favourite homes with the array fetched from /api/favourites
     setFavourites: function (state, action) {
       state.items = action.payload;
@@ -32,7 +40,8 @@ const favouritesSlice = createSlice({
 });
 
 // Export action creators so FavouritesPage can dispatch them
-export const { setFavourites, removeFavouriteItem } = favouritesSlice.actions;
+export const { addFavouriteItem, setFavourites, removeFavouriteItem } =
+  favouritesSlice.actions;
 
 // Export the reducer so store.js can mount it under `favourites`
 export default favouritesSlice.reducer;

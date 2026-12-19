@@ -1,3 +1,5 @@
+import { fetchApi } from "../api.js";
+import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { clearAuth } from "../store/authSlice.js";
@@ -34,11 +36,15 @@ function Navbar() {
 
   // Logs the user out: asks Express to destroy the session, clears Redux auth
   // state so the navbar updates instantly, then sends the user to /login.
+  const [failed, setFailed] = useState(false);
   async function handleLogout() {
     try {
-      await fetch("/api/auth/logout", { method: "POST" });
+      const res = await fetchApi("/api/auth/logout", { method: "POST" });
+      if (!res.ok) throw Error();
+      setFailed(false);
     } catch {
-      // Ignore network errors: we still clear local state so the user isn't stuck
+      setFailed(true);
+      return;
     }
     dispatch(clearAuth());
     navigate("/login");
@@ -84,7 +90,11 @@ function Navbar() {
 
           {/* Logout button for any logged-in user, host or guest (copies the logout form in views/partials/nav.ejs) */}
           {isLoggedIn && (
-            <button type="button" className={styles.logoutButton} onClick={handleLogout}>
+            <button
+              type="button"
+              className={styles.logoutButton}
+              onClick={handleLogout}
+            >
               Logout
             </button>
           )}
@@ -97,6 +107,7 @@ function Navbar() {
           )}
         </nav>
       </div>
+      {failed && isLoggedIn && <p role="alert">Logout failed. Please retry.</p>}
     </header>
   );
 }

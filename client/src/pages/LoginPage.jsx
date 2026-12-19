@@ -1,3 +1,4 @@
+import { fetchApi } from "../api.js";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useDispatch } from "react-redux";
@@ -40,7 +41,7 @@ function LoginPage() {
     setServerErrors([]);
 
     try {
-      const res = await fetch("/api/auth/login", {
+      const res = await fetchApi("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
@@ -65,9 +66,7 @@ function LoginPage() {
       navigate("/home");
     } catch {
       // Network failure or server offline
-      setServerErrors([
-        "Could not connect to the server. Please try again.",
-      ]);
+      setServerErrors(["Could not connect to the server. Please try again."]);
     }
   }
 

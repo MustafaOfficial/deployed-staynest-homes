@@ -24,7 +24,7 @@ function HomeCard({ home, children }) {
           className={styles.image}
           // Note: see "Image onError Fallback" in ../../NOTES.md:1
           onError={(e) => {
-            e.currentTarget.onerror = null;
+            if (e.currentTarget.src === FALLBACK_IMAGE_URL) return;
             e.currentTarget.src = FALLBACK_IMAGE_URL;
           }}
         />
