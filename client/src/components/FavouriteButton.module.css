@@ -1,5 +1,12 @@
+/* Wrapper stacks the button and any inline error message vertically */
+.wrapper {
+  display: flex;
+  flex-direction: column;
+}
+
 /* Rose-tinted Favorite button matching the original views/partials/favoritesButton.ejs */
 .button {
+  flex: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -12,11 +19,24 @@
   border: none;
   border-radius: 0.5rem;
   cursor: pointer;
-  transition: background-color 0.15s ease, transform 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.15s ease;
 }
 
 .button:hover {
   background-color: var(--rose-100);
+}
+
+/* Highlighted state when the home is saved, signalling it can be clicked to remove */
+.buttonSaved {
+  color: var(--rose-700);
+  background-color: var(--rose-100);
+}
+
+.buttonSaved:hover {
+  background-color: #fecdd3;
 }
 
 .button:active {
@@ -25,11 +45,19 @@
 
 .button:disabled {
   opacity: 0.7;
-  cursor: not-allowed;
+  /* cursor: not-allowed; */
 }
 
 .icon {
   width: 1rem;
   height: 1rem;
   flex-shrink: 0;
+}
+
+/* Inline error message shown below the button when saving or removing a favourite fails */
+.errorText {
+  color: var(--red-600);
+  font-size: 0.75rem;
+  font-weight: 500;
+  margin-top: 0.25rem;
 }

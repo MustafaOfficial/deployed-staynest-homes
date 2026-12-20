@@ -16,14 +16,23 @@ import NotFoundPage from "./pages/NotFoundPage.jsx";
 import ReservePage from "./pages/ReservePage.jsx";
 import SignupPage from "./pages/SignupPage.jsx";
 import { clearAuth, setAuth } from "./store/authSlice.js";
+import {
+  setFavourites,
+  setFavouritesError,
+  setFavouritesLoading,
+} from "./store/favouritesSlice.js";
 
 // Top-level router table mapping every frontend URL path to its page component.
 // All routes are nested inside the pathless <Route element={<Layout />}> so the shared
 // header/navbar renders on every page; ProtectedRoute and HostRoute guard auth/host routes.
 function App() {
   const dispatch = useDispatch();
-  // Read whether the initial /api/auth/me session check has finished
+  // Read auth state so we know when the initial session check finishes and
+  // when a user is logged in (either after login or after a page refresh).
   const checked = useSelector((state) => state.auth.checked);
+  const isLoggedIn = useSelector((state) => state.auth.isLoggedIn);
+  const userId = useSelector((state) => state.auth.user?._id);
+  const reloadCount = useSelector((state) => state.favourites.reloadCount);
 
   // Run once when the app loads (including after a browser refresh) to ask Express
   // if the user already has a valid session cookie and restore it into Redux.
@@ -48,6 +57,62 @@ function App() {
 
     checkAuth();
   }, [dispatch]);
+
+  // Whenever a user (guest or host) signs in, has their session restored on refresh, or clicks
+  // retry (which increments reloadCount), load their saved favourites into Redux so heart
+  // buttons and the Favourites page share the same fetch, loading/error state, and stale-response cleanup.
+  useEffect(() => {
+    // Any logged-in user (guest or host) has their own favourites list; skip when logged out
+    if (!isLoggedIn || !userId) {
+      return;
+    }
+
+    // Track whether this effect has been cleaned up (e.g., user logged out or switched
+    // accounts) so a slow response from the previous user cannot overwrite Redux state.
+    let ignore = false;
+    // AbortController cancels the in-flight HTTP request if the user changes mid-fetch
+    const controller = new AbortController();
+
+    async function loadFavourites() {
+      dispatch(setFavouritesLoading());
+
+      try {
+        const res = await fetch("/api/favourites", {
+          signal: controller.signal,
+        });
+        const data = await res.json().catch(() => ({}));
+
+        // Stop if the user logged out or changed while the request was in flight
+        if (ignore) {
+          return;
+        }
+
+        if (!res.ok) {
+          dispatch(
+            setFavouritesError(data.message || "Could not load favourites."),
+          );
+          return;
+        }
+
+        // Save the populated homes array into Redux so all pages share the same list
+        dispatch(setFavourites(Array.isArray(data.homes) ? data.homes : []));
+      } catch (err) {
+        // Ignore expected aborts or responses from an outdated user session
+        if (ignore || err.name === "AbortError") {
+          return;
+        }
+        dispatch(setFavouritesError("Could not load favourites."));
+      }
+    }
+
+    loadFavourites();
+
+    // Cleanup runs on logout, account switch, or unmount to ignore stale responses
+    return () => {
+      ignore = true;
+      controller.abort();
+    };
+  }, [dispatch, isLoggedIn, userId, reloadCount]);
 
   // Wait until the initial session check finishes before rendering routes.
   // This prevents protected routes (added in Phase 7) from redirecting a

@@ -24,9 +24,11 @@ const signupValidation = [
     .notEmpty()
     .withMessage("Email is required")
     .bail()
-    .isEmail()
-    .withMessage("Please enter a valid email address")
-    .normalizeEmail()
+    // TEMP: Disabled email format check and normalizeEmail() so any simple test identifier
+    // (e.g. "host1", "guest1") can be registered without being rejected or altered by normalizeEmail().
+    // .isEmail()
+    // .withMessage("Please enter a valid email address")
+    // .normalizeEmail()
     .custom(async (value) => {
       const existingUser = await User.findOne({ email: value });
       if (existingUser) {
@@ -37,29 +39,33 @@ const signupValidation = [
   // Password
   body("password")
     .notEmpty()
-    .withMessage("Password is required")
-    .bail() //Stops the chain after the first failure. Without it, an empty password would trigger both messages
-    .matches(/^\S+$/) //"\S means any non-whitespace character. ^...+$ requires the entire string to be made of them, so one space fails it."
-    .withMessage("Password must not contain spaces")
-    .isLength({ min: 8 })
-    .withMessage("Password should be at least 8 characters long")
-    .matches(/[A-Z]/)
-    .withMessage("Password should contain at least one uppercase letter")
-    .matches(/[0-9]/)
-    .withMessage("Password should contain at least one number")
-    .matches(/[!@#$%^&*(),.?":{}|<>]/)
-    .withMessage("Password should contain at least one special character"),
+    .withMessage("Password is required"),
+    // TEMP: Disabled password strength rules so short/simple passwords (e.g. "1" or "123")
+    // can be used while registering test hosts and guests.
+    // .bail() //Stops the chain after the first failure. Without it, an empty password would trigger both messages
+    // .matches(/^\S+$/) //"\S means any non-whitespace character. ^...+$ requires the entire string to be made of them, so one space fails it."
+    // .withMessage("Password must not contain spaces")
+    // .isLength({ min: 8 })
+    // .withMessage("Password should be at least 8 characters long")
+    // .matches(/[A-Z]/)
+    // .withMessage("Password should contain at least one uppercase letter")
+    // .matches(/[0-9]/)
+    // .withMessage("Password should contain at least one number")
+    // .matches(/[!@#$%^&*(),.?":{}|<>]/)
+    // .withMessage("Password should contain at least one special character"),
 
   // Confirm Password
-  body("confirmPassword")
-    .notEmpty()
-    .withMessage("Please confirm your password")
-    .custom((value, { req }) => {
-      if (value !== req.body.password) {
-        throw new Error("Passwords do not match");
-      }
-      return true;
-    }),
+  // TEMP: Disabled confirm-password validation so test accounts can be registered
+  // without having to re-type or match the password field.
+  // body("confirmPassword")
+  //   .notEmpty()
+  //   .withMessage("Please confirm your password")
+  //   .custom((value, { req }) => {
+  //     if (value !== req.body.password) {
+  //       throw new Error("Passwords do not match");
+  //     }
+  //     return true;
+  //   }),
 
   // Role
   body("role")

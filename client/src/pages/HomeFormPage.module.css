@@ -97,7 +97,6 @@
 
 .submitButton:disabled {
   opacity: 0.65;
-  cursor: not-allowed;
 }
 
 /* Top-level server error banner */
@@ -192,5 +191,22 @@
 }
 
 .deleteButton:hover {
+  background-color: var(--rose-700);
+}
+
+/* Primary navigation link shown when a host is blocked from editing another host's home */
+.backLink {
+  display: inline-block;
+  padding: 0.625rem 1.25rem;
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: var(--rose-600);
+  text-decoration: none;
+  transition: background-color 150ms ease;
+}
+
+.backLink:hover {
   background-color: var(--rose-700);
 }

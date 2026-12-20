@@ -71,7 +71,7 @@ function HomeListPage() {
         <div className={styles.grid}>
           {homes.map((home) => (
             <HomeCard key={home._id} home={home}>
-              {/* Shown only for logged-in guests; FavouriteButton returns null otherwise */}
+              {/* Shown for any logged-in user (guest or host); FavouriteButton returns null when logged out */}
               <FavouriteButton home={home} />
             </HomeCard>
           ))}

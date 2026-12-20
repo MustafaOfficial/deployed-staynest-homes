@@ -181,7 +181,7 @@ function HomeDetailPage() {
             </div>
           </div>
 
-          {/* Bottom: Action Buttons (FavouriteButton renders for logged-in guests only) */}
+          {/* Bottom: Action Buttons (FavouriteButton renders for any logged-in user, guest or host) */}
           <div className={styles.actions}>
             <FavouriteButton home={home} />
             <Link to={`/reserve/${home._id}`} className={styles.reserveLink}>

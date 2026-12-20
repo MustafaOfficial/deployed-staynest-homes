@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import styles from "./HomeFormPage.module.css";
 
 /**
@@ -23,6 +23,8 @@ function HomeFormPage() {
 
   // Stores any error message returned by loading or submitting the form
   const [serverError, setServerError] = useState("");
+  // Stores a 403 ownership error so we block the edit form for other hosts' homes
+  const [forbiddenMessage, setForbiddenMessage] = useState("");
   // True while fetching an existing home's details in Edit mode
   const [loading, setLoading] = useState(isEditing);
   // Photo preview state used in Edit mode when the home already has a saved photo
@@ -50,6 +52,7 @@ function HomeFormPage() {
       setPreviewUrl("");
       setRemovePhoto(false);
       setServerError("");
+      setForbiddenMessage("");
       setLoading(false);
       return;
     }
@@ -57,9 +60,12 @@ function HomeFormPage() {
     async function loadHome() {
       setLoading(true);
       setServerError("");
+      setForbiddenMessage("");
 
       try {
-        const res = await fetch("/api/homes/" + homeId);
+        // Use the owner-checked host endpoint so another host cannot load this
+        // form by manually typing /host/edit-home/:homeId in the browser URL.
+        const res = await fetch("/api/host/homes/" + homeId);
 
         // Redirect back to the host list if the home does not exist
         if (res.status === 404) {
@@ -68,7 +74,15 @@ function HomeFormPage() {
           return;
         }
 
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
+
+        // Block the form and show an ownership error when another host owns this home
+        if (res.status === 403) {
+          setForbiddenMessage(
+            data.message || "You cannot edit another host's home.",
+          );
+          return;
+        }
 
         if (!res.ok) {
           setServerError(data.message || "Could not load home details.");
@@ -197,6 +211,21 @@ function HomeFormPage() {
       <main className={styles.main}>
         <div className={styles.card}>
           <p className={styles.statusText}>Loading...</p>
+        </div>
+      </main>
+    );
+  }
+
+  // If the backend returned 403, block the form and give a link back to Host Homes
+  if (forbiddenMessage) {
+    return (
+      <main className={styles.main}>
+        <div className={styles.card}>
+          <h2 className={styles.title}>Access Denied</h2>
+          <div className={styles.errorBox}>{forbiddenMessage}</div>
+          <Link to="/host/host-home-list" className={styles.backLink}>
+            Back to Host Homes
+          </Link>
         </div>
       </main>
     );

@@ -114,7 +114,6 @@
 
 .button:disabled {
   opacity: 0.65;
-  cursor: not-allowed;
 }
 
 /* Banner box for top-level server or authentication error messages */

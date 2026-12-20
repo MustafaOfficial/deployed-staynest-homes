@@ -26,7 +26,8 @@ function SignupPage() {
   const {
     register,
     handleSubmit,
-    getValues,
+    // TEMP: Unused while confirm-password validation is commented out below
+    // getValues,
     setError,
     formState: { errors, isSubmitting },
   } = useForm({
@@ -208,10 +209,12 @@ function SignupPage() {
                 }
                 {...register("password", {
                   required: "Password is required",
-                  minLength: {
-                    value: 8,
-                    message: "Password should be at least 8 characters long",
-                  },
+                  // TEMP: Disabled minLength check so short/simple passwords (e.g. "1" or "123")
+                  // can be used while registering test hosts and guests.
+                  // minLength: {
+                  //   value: 8,
+                  //   message: "Password should be at least 8 characters long",
+                  // },
                 })}
               />
               {errors.password && (
@@ -233,11 +236,13 @@ function SignupPage() {
                     : styles.input
                 }
                 {...register("confirmPassword", {
-                  required: "Please confirm your password",
-                  // Read the current password value on demand without subscribing to re-renders
-                  validate: (confirmValue) =>
-                    confirmValue === getValues("password") ||
-                    "Passwords do not match",
+                  // TEMP: Disabled confirm-password validation so test accounts can be registered
+                  // without having to re-type or match the password field.
+                  // required: "Please confirm your password",
+                  // // Read the current password value on demand without subscribing to re-renders
+                  // validate: (confirmValue) =>
+                  //   confirmValue === getValues("password") ||
+                  //   "Passwords do not match",
                 })}
               />
               {errors.confirmPassword && (

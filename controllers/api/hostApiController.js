@@ -4,17 +4,18 @@
  * All routes using this controller are protected by both `isAuth` and `isHost`
  * middleware in app.js, so only logged-in hosts can reach these handlers.
  */
-const mongoose = require("mongoose");
 const Home = require("../../Models/home");
 const { deletePhoto } = require("../../utils/uploadUtil");
 
 /**
  * GET /api/host/homes
- * Fetches all homes for the host management dashboard and returns them as JSON.
+ * Fetches only the homes owned by the logged-in host for the host dashboard.
+ * Public `/api/homes` stays unfiltered so `/home` still shows all listings.
  */
 exports.getHostHomes = async (req, res) => {
   try {
-    const homes = await Home.find();
+    // Filter by the authenticated host's session _id so each host only sees their own homes
+    const homes = await Home.find({ host: req.session.user._id });
     return res.json({ homes });
   } catch (err) {
     console.error("Error fetching host homes in API:", err);
@@ -22,6 +23,15 @@ exports.getHostHomes = async (req, res) => {
       message: "Failed to fetch host homes. Please try again later.",
     });
   }
+};
+
+/**
+ * GET /api/host/homes/:homeId
+ * Returns a single owned home for Edit mode (`/host/edit-home/:homeId`).
+ * Ownership is already verified by `isHomeOwner`, which attaches `req.home`.
+ */
+exports.getHostHomeById = (req, res) => {
+  return res.json({ home: req.home });
 };
 
 /**
@@ -49,6 +59,8 @@ exports.createHome = async (req, res) => {
     rating,
     photoUrl,
     description,
+    // Assign ownership from the authenticated session (never trust a host ID from req.body)
+    host: req.session.user._id,
   });
 
   try {
@@ -73,12 +85,16 @@ exports.createHome = async (req, res) => {
 
 /**
  * PUT /api/host/homes/:homeId
- * Updates an existing home's details and optionally replaces or removes its photo.
- * Takes `homeId` from req.params instead of req.body (REST style).
+ * Updates an owned home's details and optionally replaces or removes its photo.
+ * `isHomeOwner` runs BEFORE `uploadPhoto` on this route, so by the time we get
+ * here the home is already loaded on `req.home` and verified to belong to this host.
  */
 exports.updateHome = async (req, res) => {
-  const { homeId } = req.params;
   const { name, price, location, rating, description, removePhoto } = req.body;
+  const home = req.home;
+  // Remember the old photo path so we only delete it after MongoDB saves successfully
+  const previousPhotoUrl = home.photoUrl;
+  const shouldDeletePreviousPhoto = Boolean(req.file) || removePhoto === "on";
 
   // Note: `uploadPhoto` (Multer) runs on this route AFTER `isAuth` + `isHost`,
   // but BEFORE this host(admin) controller function executes — so any uploaded photo is
@@ -86,19 +102,13 @@ exports.updateHome = async (req, res) => {
   // `req.file`, where `req.file.filename` is the generated filename on disk
   // (not `req.file.originalname`). If `homeId` is invalid or not found, we
   // delete that already-saved file so it isn't orphaned in `uploads/`.
+  // Note: see "What mongoose.isValidObjectId(homeId) Checks" in ../../NOTES.md:861
   if (!mongoose.isValidObjectId(homeId)) {
     if (req.file) deletePhoto("/uploads/" + req.file.filename);
     return res.status(404).json({ message: "Home not found." });
   }
 
   try {
-    const home = await Home.findById(homeId);
-    if (!home) {
-      // Clean up newly uploaded file if the target home does not exist
-      if (req.file) deletePhoto("/uploads/" + req.file.filename);
-      return res.status(404).json({ message: "Home not found." });
-    }
-
     home.name = name;
     home.price = price;
     home.location = location;
@@ -106,18 +116,22 @@ exports.updateHome = async (req, res) => {
     home.description = description;
 
     // Photo update logic:
-    // 1. If a new file was uploaded, delete the old file and save the new path
-    // 2. Else if the host checked "removePhoto", delete the old file and clear photoUrl
+    // 1. If a new file was uploaded, point photoUrl to the new upload
+    // 2. Else if the host checked "removePhoto", clear photoUrl
     // 3. Otherwise keep the existing photo untouched
     if (req.file) {
-      deletePhoto(home.photoUrl);
       home.photoUrl = "/uploads/" + req.file.filename;
     } else if (removePhoto === "on") {
-      deletePhoto(home.photoUrl);
       home.photoUrl = "";
     }
 
     await home.save();
+
+    // Remove the replaced/deleted photo from disk only after the DB update succeeds
+    if (shouldDeletePreviousPhoto) {
+      deletePhoto(previousPhotoUrl);
+    }
+
     return res.json({ home });
   } catch (err) {
     // Clean up newly uploaded file if saving the update fails
@@ -138,21 +152,18 @@ exports.updateHome = async (req, res) => {
 
 /**
  * DELETE /api/host/homes/:homeId
- * Deletes a home by its MongoDB _id.
- * Uses `findOneAndDelete` (not `deleteOne`) so the post("findOneAndDelete") hook
- * in Models/home.js automatically deletes its photo file and removes it from all
- * users' `favorites` arrays.
+ * Deletes an owned home by its MongoDB _id.
+ * `isHomeOwner` already verified ownership; we also include `host` in the query
+ * as defense-in-depth. Uses `findOneAndDelete` (not `deleteOne`) so the
+ * post("findOneAndDelete") hook in Models/home.js automatically deletes its
+ * photo file and removes it from all users' `favorites` arrays.
  */
 exports.deleteHome = async (req, res) => {
-  const { homeId } = req.params;
-
-  // Reject malformed ObjectIds before querying MongoDB
-  if (!mongoose.isValidObjectId(homeId)) {
-    return res.status(404).json({ message: "Home not found." });
-  }
-
   try {
-    const deletedHome = await Home.findOneAndDelete({ _id: homeId });
+    const deletedHome = await Home.findOneAndDelete({
+      _id: req.home._id,
+      host: req.session.user._id,
+    });
     if (!deletedHome) {
       return res.status(404).json({ message: "Home not found." });
     }

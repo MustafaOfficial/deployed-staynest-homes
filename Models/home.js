@@ -8,6 +8,11 @@ const homeSchema = new mongoose.Schema({
   rating: Number,
   photoUrl: String,
   description: String,
+  host: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+    required: true,
+  },
 });
 
 //hook

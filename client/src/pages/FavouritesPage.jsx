@@ -1,51 +1,49 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import HomeCard from "../components/HomeCard.jsx";
-import { removeFavouriteItem, setFavourites } from "../store/favouritesSlice.js";
+import {
+  removeFavouriteItem,
+  retryFavourites,
+} from "../store/favouritesSlice.js";
 import styles from "./FavouritesPage.module.css";
 import listStyles from "./HomeListPage.module.css";
 
 /**
  * FavouritesPage — `/favourites` page (protected by ProtectedRoute).
  *
- * Fetches the logged-in user's favourite homes from `/api/favourites` on mount,
- * stores them in Redux (`state.favourites.items`), and lets the user remove a home
- * immediately via `DELETE /api/favourites/:homeId`.
+ * Reads the shared favourites list, loading flag, and load error from Redux
+ * (populated by App.jsx after login or session restoration) instead of
+ * fetching again on mount, and lets the user remove a home immediately via
+ * `DELETE /api/favourites/:homeId`.
  */
 function FavouritesPage() {
   const dispatch = useDispatch();
-  // Read the current list of favourite homes from the Redux favourites slice
+
+  // Read shared favourites list and fetch status from Redux
   const favourites = useSelector((state) => state.favourites.items);
+  const loading = useSelector((state) => state.favourites.loading);
+  const loaded = useSelector((state) => state.favourites.loaded);
+  const loadError = useSelector((state) => state.favourites.error);
+  const isLoggedIn = useSelector((state) => state.auth.isLoggedIn);
 
-  // Local UI state for initial fetch loading and error feedback
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  // Prevent a one-frame empty-state flash on browser refresh before App.jsx's
+  // effect dispatches setFavouritesLoading() for the restored user session (guest or host).
+  const isLoading = loading || (!loaded && isLoggedIn && !loadError);
 
-  useEffect(() => {
-    async function loadFavourites() {
-      try {
-        const res = await fetch("/api/favourites");
-        const data = await res.json();
-
-        if (!res.ok) {
-          setError(data.message || "Could not load favourites.");
-          return;
-        }
-
-        // Save the populated homes array into Redux
-        dispatch(setFavourites(data.homes));
-      } catch {
-        setError("Could not load favourites.");
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    loadFavourites();
-  }, [dispatch]);
+  // Local UI state for removing an individual favourite card
+  const [removingId, setRemovingId] = useState(null);
+  const [removeError, setRemoveError] = useState("");
 
   // Remove a home on the backend first, then drop it from Redux state so the card disappears immediately
   async function handleRemove(homeId) {
+    // Guard against duplicate clicks while the DELETE request is in flight
+    if (removingId === homeId) {
+      return;
+    }
+
+    setRemovingId(homeId);
+    setRemoveError("");
+
     try {
       const res = await fetch("/api/favourites/" + homeId, {
         method: "DELETE",
@@ -53,17 +51,19 @@ function FavouritesPage() {
 
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        setError(data.message || "Could not remove home from favourites.");
+        setRemoveError(data.message || "Could not remove home from favourites.");
         return;
       }
 
       dispatch(removeFavouriteItem(homeId));
     } catch {
-      setError("Could not remove home from favourites.");
+      setRemoveError("Could not remove home from favourites.");
+    } finally {
+      setRemovingId(null);
     }
   }
 
-  if (loading) {
+  if (isLoading) {
     return (
       <main className={listStyles.main}>
         <p className={listStyles.statusText}>Loading...</p>
@@ -71,10 +71,20 @@ function FavouritesPage() {
     );
   }
 
-  if (error) {
+  if (loadError) {
     return (
       <main className={listStyles.main}>
-        <p className={listStyles.errorText}>{error}</p>
+        {/* Offer a Try Again button that re-triggers App.jsx's favourites fetch */}
+        <div className={styles.errorState} role="alert">
+          <p className={listStyles.errorText}>{loadError}</p>
+          <button
+            type="button"
+            className={styles.retryButton}
+            onClick={() => dispatch(retryFavourites())}
+          >
+            Try Again
+          </button>
+        </div>
       </main>
     );
   }
@@ -89,6 +99,13 @@ function FavouritesPage() {
         </span>
       </div>
 
+      {/* Show removal errors above the grid so the saved list remains visible */}
+      {removeError && (
+        <p className={styles.removeError} role="alert">
+          {removeError}
+        </p>
+      )}
+
       {/* Render the responsive HomeCard grid with Remove buttons, or the empty state */}
       {favourites.length > 0 ? (
         <div className={listStyles.grid}>
@@ -98,6 +115,7 @@ function FavouritesPage() {
                 type="button"
                 className={styles.removeButton}
                 onClick={() => handleRemove(home._id)}
+                disabled={removingId === home._id}
               >
                 <svg
                   className={styles.removeIcon}
@@ -112,7 +130,7 @@ function FavouritesPage() {
                     d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
                   />
                 </svg>
-                Remove
+                {removingId === home._id ? "Removing..." : "Remove"}
               </button>
             </HomeCard>
           ))}

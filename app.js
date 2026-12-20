@@ -7,6 +7,8 @@ const path = require("path");
 
 //External modules
 const express = require("express");
+// Helmet sets browser security headers on Express responses.
+const helmet = require("helmet");
 const session = require("express-session");
 const MongoDBStore = require("connect-mongodb-session")(session);
 const multer = require("multer");
@@ -37,10 +39,31 @@ if (!SESSION_SECRET) {
 const app = express();
 app.set("trust proxy", 1);
 
+// Apply headers before static files so the React document also receives the policy.
+// Note: see "Step 1 — Understanding HTTP Headers" in ./NOTES.md:1
+app.use(
+  // Note: see "Step 2 — What is Helmet?" in ./NOTES.md:131
+  helmet({
+    // Control which resources the browser can load
+    // Note: see "Step 3 — Understanding Security Attacks" in ./NOTES.md:307
+    contentSecurityPolicy: {
+      // Note: see "Step 4 — Understanding your Helmet configuration" in ./NOTES.md:486
+      directives: {
+        // Keep local uploads and inline images, plus the React fallback photos. // Allow our own images, embedded images and Unsplash
+        imgSrc: ["'self'", "data:", "https://images.unsplash.com"],
+        // Upgrade HTTP requests to HTTPS in production
+        // Local development uses HTTP, so avoid forcing localhost requests to HTTPS.
+        upgradeInsecureRequests: isProduction ? [] : null,
+      },
+    },
+    // Only remember HTTPS enforcement for production deployments.
+    strictTransportSecurity: isProduction,
+  }),
+);
+
 const uploadDir = path.join(rootPath, "uploads");
 fs.mkdirSync(uploadDir, { recursive: true });
 
-app.use(express.static(path.join(rootPath, "public")));
 app.use("/uploads", express.static(uploadDir));
 // Serve the built React frontend (client/dist: index.html, JS/CSS bundles, favicon).
 // Mounted before session/auth middleware so static assets load even when logged out.
