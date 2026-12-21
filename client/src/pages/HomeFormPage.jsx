@@ -268,12 +268,23 @@ function HomeFormPage() {
             <label htmlFor="price" className={styles.label}>
               Price per Night ($)
             </label>
+            {/* Use type="number" with min="1" and step="1" so browsers show numeric controls
+                and only allow positive whole numbers matching the backend Home schema */}
             <input
-              type="text"
+              type="number"
               id="price"
+              min="1"
+              step="1"
               placeholder="Enter home Price"
               className={`${styles.input} ${errors.price ? styles.inputError : ""}`}
-              {...register("price", { required: "Price is required." })}
+              {...register("price", {
+                required: "Price is required.",
+                // Parse the input string into a JS number before running validate()
+                valueAsNumber: true,
+                validate: (val) =>
+                  (Number.isInteger(val) && val >= 1) ||
+                  "Price must be a whole number of at least 1.",
+              })}
             />
             {errors.price && (
               <p className={styles.fieldError}>{errors.price.message}</p>

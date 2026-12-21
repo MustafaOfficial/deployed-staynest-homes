@@ -1,8 +1,8 @@
 # StayNest Homes — MERN internship project review
 
-**Reviewed on December 19, 2026** · Branch `react-refactoring` · Commit `62eaa14` plus local changes
+**Updated on December 20, 2026** · Branch `react-refactoring` · Commit `150239f` plus local changes
 
-StayNest already has a solid foundation for a MERN internship portfolio. The biggest opportunity is to turn the existing property listings into a complete booking platform.
+StayNest already has a solid foundation for a MERN internship portfolio. The biggest opportunity is to turn the existing property listings into a complete booking platform.tty
 
 This review covers the React frontend, Express backend, MongoDB models, authentication, Redux store, user interface, and public GitHub repository. I also checked the interface at desktop and mobile widths using sample data.
 
@@ -15,14 +15,14 @@ These ratings reflect my judgment of the code and interface at the time of revie
 | Backend architecture | 8/10 | Good separation of controllers, routes, models, and middleware |
 | Authentication | 8/10 | bcrypt, sessions, MongoDB session storage, and role checks |
 | React | 7/10 | Reusable components, routing, and React Hook Form |
-| Redux Toolkit | 6/10 | Good foundation, with inconsistent favourites state |
-| Database design | 5/10 | Missing property ownership and booking relationships |
+| Redux Toolkit | 8/10 | Auth and favourites state synced across navigation, toggle, and refresh |
+| Database design | 7/10 | User–Home ownership and validated integer prices in place; missing booking relationships |
 | UI/UX | 6/10 | Clean desktop design, limited booking functionality, and mobile navigation issues |
-| Security | 5/10 | Good foundations, with an important authorization gap |
+| Security | 8/10 | Object-level host ownership authorization, Helmet (CSP/HSTS), and session regeneration |
 | Testing | 1/10 | No automated test suite |
 | GitHub presentation | 3/10 | Missing project README and an older version on the default branch |
 
-**Overall portfolio readiness is 6/10.** Completing the core booking experience and demonstrating that it works would make this a much stronger internship project.
+**Overall portfolio readiness is 7/10.** Completing the core booking experience and demonstrating that it works would make this a much stronger internship project.
 
 ## 2. What you have already done well
 
@@ -35,26 +35,18 @@ Several existing features are worth discussing in an interview.
 - REST API architecture.
 - Image uploads using Multer.
 - React Hook Form with validation.
-- Redux Toolkit for authentication and favourites.
+- [✅] Redux Toolkit for authentication and synced favourites state.
 - MongoDB references and automatic favourites cleanup when a home is deleted.
 - Migration from EJS to React.
-- Helmet integration in the local changes reviewed.
+- [✅] Host property ownership and object-level authorization (`isHomeOwner` middleware + owner backfill script).
+- [✅] Helmet security headers (CSP and production HSTS) implemented.
+- [✅] Validated positive-integer nightly prices across Mongoose schema, Express API, and React form (plus legacy MongoDB string prices migrated via `migrateHomePrices.js`).
 
 The **EJS-to-React migration** is particularly worth highlighting. You can explain how you converted a server-rendered application into a React single-page application backed by Express APIs, how you restored sessions after a refresh, and how you handled protected routes.
 
 ## 3. Critical issues to fix first
 
-### A. Hosts can modify other hosts' properties
-
-This is the most important backend issue I found.
-
-The [Home model](Models/home.js#L4) has no owner field. The [host dashboard query](controllers/api/hostApiController.js#L15) retrieves every home. The [update](controllers/api/hostApiController.js#L95) and [delete](controllers/api/hostApiController.js#L155) operations identify a property by its ID alone.
-
-The existing middleware checks whether the user is a host. The API also needs to check whether that host owns the property. Assign ownership from the authenticated session when a home is created, then restrict the host dashboard, edits, and deletions to that owner's properties.
-
-This is a good interview example of [object-level authorization, as described by OWASP](https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/).
-
-### B. The booking system is incomplete
+### A. The booking system is incomplete
 
 I walked through the current reservation flow.
 
@@ -64,14 +56,12 @@ I walked through the current reservation flow.
 
 **A working reservation flow should be your biggest feature investment.**
 
-### C. Additional issues
+### B. Additional issues
 
 | Issue | Recommended improvement |
 |---|---|
-| [Price is stored as a string](Models/home.js#L6) | Store a validated numeric amount. In an isolated test, the schema accepted `-15`, `0`, and `free text` as nightly prices. |
 | [Mobile navigation overflows](client/src/components/Navbar.module.css#L14) | Add a responsive menu. At 390px, Logout was off-screen for guests and clipped for hosts. |
-| [Favourites lose their visual state](client/src/components/FavouriteButton.jsx#L17) | Keep saved properties in sync through Redux so the heart reflects the saved state after navigation and refresh. |
-| [Email normalization differs between signup and login](validators/authValidator.js#L21) | Apply the same normalization in both flows. In an isolated test, signup lowercased a mixed-case email and login preserved its original case. |
+| [Auth validation temporarily relaxed for local testing](validators/authValidator.js#L22) | Matching `.toLowerCase()` is now prepared in both signup and login (plus `Models/user.js`). Uncomment `.toLowerCase()`, `.isEmail()`, password strength, and `confirmPassword` rules before deploying. |
 | [MongoDB ID is displayed as “House No”](client/src/pages/HomeDetailPage.jsx#L149) | Use that space for useful property details such as capacity and bedrooms. |
 | [Photos are stored on the local filesystem](middleware/uploadPhoto.js#L21) | If deployment storage is ephemeral, use persistent storage such as Cloudinary or a persistent disk. See [Render's storage documentation](https://render.com/docs/disks). |
 | Repeated fetch logic | Use the existing [API helper](client/src/api.js) consistently for requests and error handling. |
@@ -82,18 +72,17 @@ These priorities and difficulty estimates reflect their value for a MERN interns
 
 | Priority | Feature | Internship value | Difficulty |
 |---|---|---|---|
-| 1 | Property ownership and authorization | ⭐⭐⭐⭐⭐ | Easy–Medium |
-| 2 | Complete booking system | ⭐⭐⭐⭐⭐ | Medium–Hard |
-| 3 | Search, filtering, and pagination | ⭐⭐⭐⭐⭐ | Medium |
-| 4 | Professional responsive UI | ⭐⭐⭐⭐⭐ | Medium |
-| 5 | Automated API tests | ⭐⭐⭐⭐⭐ | Medium |
-| 6 | Host analytics dashboard | ⭐⭐⭐⭐⭐ | Medium |
-| 7 | Reviews and ratings | ⭐⭐⭐⭐ | Medium |
-| 8 | Multiple property image uploads | ⭐⭐⭐⭐ | Medium |
-| 9 | Email verification and password reset | ⭐⭐⭐⭐ | Medium |
-| 10 | Payment integration in test mode | ⭐⭐⭐⭐ | Hard |
-| 11 | Interactive location map | ⭐⭐⭐ | Medium |
-| 12 | Real-time guest-host chat | ⭐⭐⭐ | Hard |
+| 1 | Complete booking system | ⭐⭐⭐⭐⭐ | Medium–Hard |
+| 2 | Search, filtering, and pagination | ⭐⭐⭐⭐⭐ | Medium |
+| 3 | Professional responsive UI | ⭐⭐⭐⭐⭐ | Medium |
+| 4 | Automated API tests | ⭐⭐⭐⭐⭐ | Medium |
+| 5 | Host analytics dashboard | ⭐⭐⭐⭐⭐ | Medium |
+| 6 | Reviews and ratings | ⭐⭐⭐⭐ | Medium |
+| 7 | Multiple property image uploads | ⭐⭐⭐⭐ | Medium |
+| 8 | Email verification and password reset | ⭐⭐⭐⭐ | Medium |
+| 9 | Payment integration in test mode | ⭐⭐⭐⭐ | Hard |
+| 10 | Interactive location map | ⭐⭐⭐ | Medium |
+| 11 | Real-time guest-host chat | ⭐⭐⭐ | Hard |
 
 ### Feature 1 — Complete booking system
 
@@ -142,7 +131,7 @@ This is an excellent opportunity to learn **MongoDB aggregation pipelines**.
 
 ### Feature 4 — Reviews and ratings
 
-The [Home schema](Models/home.js#L8) already has a `rating` field. A complete review system could include these features.
+The [Home schema](Models/home.js#L19) already has a `rating` field. A complete review system could include these features.
 
 - Star ratings and written reviews.
 - Reviews restricted to guests who completed a stay.
@@ -292,14 +281,13 @@ These additions would take time away from finishing the core application.
 
 ## Final recommendation
 
-Focus on these six improvements before expanding the scope further.
+Focus on these five improvements before expanding the scope further.
 
-1. **Fix property ownership and authorization.**
-2. **Build the complete booking system.**
-3. **Add search, filters, and pagination.**
-4. **Improve the homepage, property details, and mobile experience.**
-5. **Add automated tests and a host dashboard.**
-6. **Publish a polished GitHub repository and a working live demo.**
+1. **Build the complete booking system.**
+2. **Add search, filters, and pagination.**
+3. **Improve the homepage, property details, and mobile experience.**
+4. **Add automated tests and a host dashboard.**
+5. **Publish a polished GitHub repository and a working live demo.**
 
 For an interview demo, create a property as a host, find and book it as a guest, show that a conflicting reservation is prevented, and then show the reservation in the host dashboard.
 
@@ -307,10 +295,8 @@ That single demonstration would cover all four parts of the MERN stack.
 
 ## Verification and limitations
 
-- The React production build passed in memory.
-- All 18 backend JavaScript files passed syntax checks.
-- The frontend linter reported one warning about a synchronous state update inside an effect in [HomeFormPage.jsx](client/src/pages/HomeFormPage.jsx#L49).
-- Browser checks used sample listings and simulated guest, host, and visitor sessions at desktop and 390px mobile widths.
-- Price validation and email normalization were checked in isolation.
-- The live MongoDB database and deployed application were outside the scope of testing.
-- The review made no changes to application code.
+- The React production build (`vite build`) passed cleanly.
+- All backend JavaScript files (including `middleware/isHomeOwner.js`, `scripts/backfillHomeOwners.js`, and `scripts/migrateHomePrices.js`) passed `node --check` syntax checks.
+- The frontend linter reported `0` errors and one warning about a synchronous state update inside an effect in [HomeFormPage.jsx](client/src/pages/HomeFormPage.jsx#L51).
+- Isolated schema and controller checks verified positive-integer price validation (`createHome`, `updateHome`, and `Home` Mongoose schema), and all legacy MongoDB string prices were migrated to numbers.
+- Browser UI checks from the initial review used sample listings at desktop and 390px mobile widths.

@@ -3,7 +3,18 @@ const { deletePhoto } = require("../utils/uploadUtil");
 
 const homeSchema = new mongoose.Schema({
   name: { type: String, required: true },
-  price: { type: String, required: true },
+  // Store nightly price as a validated positive whole number so MongoDB sorting,
+  // price filtering, and booking total calculations work reliably without bad strings.
+  price: {
+    type: Number,
+    required: [true, "Price is required"],
+    min: [1, "Price must be at least 1"],
+    validate: {
+      // Reject decimals (e.g. 12.5) and NaN/Infinity; only whole numbers pass
+      validator: Number.isInteger,
+      message: "Price must be a whole number",
+    },
+  },
   location: { type: String, required: true },
   rating: Number,
   photoUrl: String,

@@ -8,6 +8,26 @@ const Home = require("../../Models/home");
 const { deletePhoto } = require("../../utils/uploadUtil");
 
 /**
+ * Parses a price value from req.body (which arrives as a string in multipart/form-data)
+ * and ensures it is a whole number >= 1. Returns the integer, or null if invalid.
+ */
+function parsePositiveIntegerPrice(rawPrice) {
+  // Reject missing or blank values explicitly before Number() coercion
+  if (rawPrice === undefined || rawPrice === null || String(rawPrice).trim() === "") {
+    return null;
+  }
+
+  const parsed = Number(rawPrice);
+
+  // Number.isInteger rejects NaN, Infinity, and decimals (e.g. 12.5)
+  if (!Number.isInteger(parsed) || parsed < 1) {
+    return null;
+  }
+
+  return parsed;
+}
+
+/**
  * GET /api/host/homes
  * Fetches only the homes owned by the logged-in host for the host dashboard.
  * Public `/api/homes` stays unfiltered so `/home` still shows all listings.
@@ -52,9 +72,18 @@ exports.createHome = async (req, res) => {
   // Leading "/" ensures image URLs resolve correctly from any client route
   const photoUrl = "/uploads/" + req.file.filename;
 
+  // Validate price before saving; delete the already-uploaded photo if price is invalid
+  const parsedPrice = parsePositiveIntegerPrice(price);
+  if (parsedPrice === null) {
+    deletePhoto(photoUrl);
+    return res.status(422).json({
+      message: "Price must be a whole number of at least 1.",
+    });
+  }
+
   const home = new Home({
     name,
-    price,
+    price: parsedPrice,
     location,
     rating,
     photoUrl,
@@ -96,21 +125,18 @@ exports.updateHome = async (req, res) => {
   const previousPhotoUrl = home.photoUrl;
   const shouldDeletePreviousPhoto = Boolean(req.file) || removePhoto === "on";
 
-  // Note: `uploadPhoto` (Multer) runs on this route AFTER `isAuth` + `isHost`,
-  // but BEFORE this host(admin) controller function executes — so any uploaded photo is
-  // already saved to `uploads/` by now. Multer attaches the saved file info to
-  // `req.file`, where `req.file.filename` is the generated filename on disk
-  // (not `req.file.originalname`). If `homeId` is invalid or not found, we
-  // delete that already-saved file so it isn't orphaned in `uploads/`.
-  // Note: see "What mongoose.isValidObjectId(homeId) Checks" in ../../NOTES.md:861
-  if (!mongoose.isValidObjectId(homeId)) {
+  // Validate price before mutating or saving; clean up any newly uploaded file on failure
+  const parsedPrice = parsePositiveIntegerPrice(price);
+  if (parsedPrice === null) {
     if (req.file) deletePhoto("/uploads/" + req.file.filename);
-    return res.status(404).json({ message: "Home not found." });
+    return res.status(422).json({
+      message: "Price must be a whole number of at least 1.",
+    });
   }
 
   try {
     home.name = name;
-    home.price = price;
+    home.price = parsedPrice;
     home.location = location;
     home.rating = rating;
     home.description = description;

@@ -13,6 +13,8 @@ const userSchema = new mongoose.Schema({
     type: String,
     required: true,
     unique: true,
+    trim: true, // Strip leading/trailing whitespace at the database layer as a safety net
+    lowercase: true,
   },
   password: {
     type: String,
