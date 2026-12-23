@@ -47,6 +47,18 @@ export function apiPut(url, body) {
   });
 }
 
+// Send a PATCH request with an optional JSON body (e.g. soft-cancelling a booking)
+// Note: see "Conditional Object Spread in `apiPatch`" in ../NOTES.md:120
+export function apiPatch(url, body) {
+  return request(url, {
+    method: "PATCH",
+    ...(body !== undefined && {
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }),
+  });
+}
+
 // Send a DELETE request (e.g. remove favourite or delete host home)
 export function apiDelete(url) {
   return request(url, { method: "DELETE" });

@@ -22,6 +22,8 @@ const authApiRouter = require("./routes/api/authApiRouter");
 const homesApiRouter = require("./routes/api/homesApiRouter");
 const favouritesApiRouter = require("./routes/api/favouritesApiRouter");
 const hostApiRouter = require("./routes/api/hostApiRouter");
+// Bookings API: create, list and cancel the logged-in user's reservations
+const bookingsApiRouter = require("./routes/api/bookingsApiRouter");
 const { default: mongoose } = require("mongoose");
 
 const MONGO_URL = process.env.MONGO_URL;
@@ -116,6 +118,8 @@ app.use("/api/auth", authApiRouter);
 app.use("/api/homes", homesApiRouter);
 // Require login (returns JSON 401 if logged out) before accessing favourites
 app.use("/api/favourites", isAuth, favouritesApiRouter);
+// Require login (returns JSON 401 if logged out) before creating, listing or cancelling bookings
+app.use("/api/bookings", isAuth, bookingsApiRouter);
 // Require login + host role (401 if logged out, 403 if guest) for host routes
 app.use("/api/host", isAuth, isHost, hostApiRouter);
 // Catch-all for unknown /api/* paths so they return JSON 404 instead of index.html

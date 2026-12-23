@@ -9,6 +9,9 @@ const uploadPhoto = require("../../middleware/uploadPhoto");
 
 const hostApiRouter = express.Router();
 
+// Use the host router's login and role checks before looking up reservations.
+hostApiRouter.get("/bookings", hostApiController.getHostBookings);
+
 // List only the logged-in host's own homes for the host dashboard
 hostApiRouter.get("/homes", hostApiController.getHostHomes);
 

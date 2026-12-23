@@ -113,3 +113,78 @@ In [package.json](file:///c:/Users/mkama/Desktop/Front-End/node%20--------------
     1. `npm install --prefix client` — installs/updates the packages listed in [client/package.json](file:///c:/Users/mkama/Desktop/Front-End/node%20----------------------/deployed-staynest-homes/client/package.json) into `client/node_modules/`.
     2. `npm run build --prefix client` — runs `vite build`, which bundles the React app into `client/dist/` so Express can serve it.
   - **When you use it:** before deploying (e.g., on Render, where the host runs `npm run build` from the root) or whenever you want to rebuild the production React bundle locally.
+
+
+---
+
+## Conditional Object Spread in `apiPatch`
+
+[api.js](file:///c:/Users/mkama/Desktop/Front-End/node%20----------------------/deployed-staynest-homes/client/src/api.js#L52-L60)
+
+Here is what each part of `apiPatch` does:
+
+```js
+export function apiPatch(url, body) {
+  return request(url, {
+    method: "PATCH",
+    ...(body !== undefined && {
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }),
+  });
+}
+```
+
+### 1. `export function apiPatch(url, body)`
+- Declares a named export so other files can do `import { apiPatch } from "../api.js"`.
+- Takes a `url` and an optional `body` (if omitted, `body` is `undefined`).
+
+### 2. `return request(url, { method: "PATCH", ... })`
+- Calls the shared `request()` helper in `api.js` and returns its Promise.
+- Passes the options object (`fetch` options) with `method: "PATCH"`.
+
+### 3. `...(body !== undefined && { ... })` — Conditional Object Spread
+This is the trickiest part. It breaks into two JavaScript features working together:
+
+- **Logical AND (`&&`) short-circuiting:**
+  - If `body !== undefined` is **`true`**, the expression evaluates to the object:
+    ```js
+    {
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }
+    ```
+  - If `body !== undefined` is **`false`**, the expression evaluates to `false`.
+
+- **Object spread (`...`):**
+  - Spreading an object copies its properties (`headers` and `body`) directly into the outer options object.
+  - Spreading `false` in an object literal (`...false`) is **silently ignored** — it adds no properties.
+
+### What actually gets passed to `request()`
+
+- **Without a body** — e.g. `apiPatch("/api/bookings/123/cancel")`:
+  ```js
+  { method: "PATCH" }
+  ```
+- **With a body** — e.g. `apiPatch("/api/bookings/123", { note: "late arrival" })`:
+  ```js
+  {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: '{"note":"late arrival"}',
+  }
+  ```
+
+### Equivalent longer version
+It does the exact same thing as:
+```js
+export function apiPatch(url, body) {
+  const options = { method: "PATCH" };
+  if (body !== undefined) {
+    options.headers = { "Content-Type": "application/json" };
+    options.body = JSON.stringify(body);
+  }
+  return request(url, options);
+}
+```
+The spread version is just a shorter inline way to write that `if` statement, matching `apiPost` and `apiPut` in the same file.

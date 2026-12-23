@@ -17,6 +17,14 @@ When I ask to add a note for a specific line or block of code (for example: `not
 4. Add a single-line comment right above the target line in the source file pointing to that exact heading and line number in `NOTES.md`, using a relative path:
    `// Note: see "<Heading>" in <relative-path>/NOTES.md:<line>`
 
+## Git Commit Workflow
+Whenever I write `commit` (or ask how to commit my changes), give me the exact Git commands (do not run them for me unless I ask) for:
+1. Checking the current branch (`git branch --show-current`) and switching to a specific branch (`git switch <branch>`).
+2. Creating and switching to a new branch (`git switch -c <branch-name>`) with a clear, descriptive branch name based on the changes.
+3. Staging changes (`git add .`, or noting any files/folders to ignore first).
+4. Committing with both a concise **heading** (subject line) and a clear **subheading / body** explaining the changes:
+   `git commit -m "<heading>" -m "<subheading / details>"`
+
 
 # Project Rules
 

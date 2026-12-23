@@ -14,10 +14,12 @@ const User = require("../../Models/user");
  */
 exports.getFavourites = async (req, res) => {
   try {
-    // Populate turns each saved Home ObjectId in user.favorites into the full Home document
-    const user = await User.findById(req.session.user._id).populate(
-      "favorites",
-    );
+    // Populate turns each saved Home ObjectId in user.favorites into the full Home document,
+    // and the nested populate loads only the host's public name fields for HomeCard.
+    const user = await User.findById(req.session.user._id).populate({
+      path: "favorites",
+      populate: { path: "host", select: "firstName lastName" },
+    });
     const homes = user && user.favorites ? user.favorites : [];
 
     return res.json({ homes });

@@ -67,21 +67,23 @@ function Navbar() {
               <NavLink to="/host/host-home-list" className={linkClass}>
                 Host Homes List
               </NavLink>
+              {/* Host-only link to view guest reservations across this host's own homes */}
+              <NavLink to="/host/bookings" className={linkClass}>
+                Host Bookings
+              </NavLink>
             </>
           )}
 
-          {/* Guest-only links (Bookings stays guest-only) */}
-          {isLoggedIn && role === "guest" && (
-            <NavLink to="/bookings" className={linkClass}>
-              Bookings
-            </NavLink>
-          )}
-
-          {/* Favourites link for any logged-in user (both guests and hosts) */}
+          {/* Logged-in user links (both guests and hosts can book stays and save favourites) */}
           {isLoggedIn && (
-            <NavLink to="/favourites" className={linkClass}>
-              Favourites
-            </NavLink>
+            <>
+              <NavLink to="/bookings" className={linkClass}>
+                Bookings
+              </NavLink>
+              <NavLink to="/favourites" className={linkClass}>
+                Favourites
+              </NavLink>
+            </>
           )}
 
           {/* Logout button for any logged-in user, host or guest (copies the logout form in views/partials/nav.ejs) */}

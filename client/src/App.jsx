@@ -10,6 +10,7 @@ import HomeAddedPage from "./pages/HomeAddedPage.jsx";
 import HomeDetailPage from "./pages/HomeDetailPage.jsx";
 import HomeFormPage from "./pages/HomeFormPage.jsx";
 import HomeListPage from "./pages/HomeListPage.jsx";
+import HostBookingsPage from "./pages/HostBookingsPage.jsx";
 import HostHomeListPage from "./pages/HostHomeListPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
@@ -146,6 +147,7 @@ function App() {
             Both /host/add-home and /host/edit-home/:homeId share HomeFormPage. */}
         <Route element={<HostRoute />}>
           <Route path="/host/host-home-list" element={<HostHomeListPage />} />
+          <Route path="/host/bookings" element={<HostBookingsPage />} />
           <Route path="/host/add-home" element={<HomeFormPage />} />
           <Route path="/host/edit-home/:homeId" element={<HomeFormPage />} />
           <Route path="/host/home-added" element={<HomeAddedPage />} />

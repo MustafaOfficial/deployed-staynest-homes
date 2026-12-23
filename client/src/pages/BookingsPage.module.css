@@ -1,0 +1,288 @@
+/* Page container matching the centered layout used across StayNest pages */
+.main {
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 2.5rem 1rem;
+}
+
+/* Page title and subtitle area */
+.header {
+  margin-bottom: 1.5rem;
+}
+
+.title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--slate-900);
+  margin-bottom: 0.25rem;
+}
+
+.subtitle {
+  font-size: 0.875rem;
+  color: var(--slate-500);
+}
+
+/* Loading message */
+.statusText {
+  color: var(--slate-500);
+  font-size: 0.95rem;
+}
+
+/* Soft red alert banner for load or cancellation errors */
+.errorBanner {
+  background-color: var(--red-50);
+  border: 1px solid var(--red-200);
+  color: var(--red-600);
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+
+/* Retry button shown when the initial bookings fetch fails */
+.retryButton {
+  margin-top: 0.75rem;
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 0.5rem;
+  background-color: var(--rose-600);
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.retryButton:hover {
+  background-color: var(--rose-700);
+}
+
+/* Empty state card shown when the user has zero bookings */
+.emptyBox {
+  background-color: #ffffff;
+  border: 1px solid var(--slate-100);
+  border-radius: 1rem;
+  padding: 2rem;
+  text-align: center;
+}
+
+.emptyText {
+  color: var(--slate-600);
+  margin-bottom: 1rem;
+}
+
+.browseLink {
+  display: inline-block;
+  padding: 0.625rem 1.25rem;
+  border-radius: 0.75rem;
+  background-color: var(--rose-600);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: background-color 150ms ease;
+}
+
+.browseLink:hover {
+  background-color: var(--rose-700);
+}
+
+/* Grouped sections: Upcoming, Past, Cancelled */
+.section {
+  margin-bottom: 2rem;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.sectionTitle {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--slate-900);
+}
+
+.countBadge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.125rem 0.5rem;
+  border-radius: 9999px;
+  background-color: var(--slate-100);
+  color: var(--slate-600);
+}
+
+/* Vertical stack of booking cards */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Individual booking card; stacks vertically on mobile and side-by-side on wider screens */
+.card {
+  background-color: #ffffff;
+  border: 1px solid var(--slate-100);
+  border-radius: 1rem;
+  padding: 1.25rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+@media (min-width: 640px) {
+  .card {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+}
+
+/* Slightly dim cancelled cards so active upcoming stays stand out first */
+.cancelledCard {
+  opacity: 0.8;
+}
+
+/* Home thumbnail image with responsive dimensions */
+.thumbnail {
+  width: 100%;
+  height: 11rem;
+  border-radius: 0.75rem;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+@media (min-width: 640px) {
+  .thumbnail {
+    width: 9rem;
+    height: 9rem;
+  }
+}
+
+/* Right-hand column holding title, dates, price, and actions */
+.cardBody {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.cardTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.homeTitle {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--slate-900);
+}
+
+.homeTitleLink:hover {
+  color: var(--rose-600);
+  text-decoration: underline;
+}
+
+.location {
+  font-size: 0.85rem;
+  color: var(--slate-500);
+}
+
+/* Status pills for Confirmed, Past, and Cancelled bookings */
+.badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  border-radius: 9999px;
+  white-space: nowrap;
+}
+
+.badgeConfirmed {
+  background-color: #f0fdf4;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+}
+
+.badgePast {
+  background-color: var(--slate-100);
+  color: var(--slate-600);
+  border: 1px solid var(--slate-200);
+}
+
+.badgeCancelled {
+  background-color: var(--red-50);
+  color: var(--red-600);
+  border: 1px solid var(--red-200);
+}
+
+/* Box showing Arrive / Leave timing and frozen price breakdown */
+.stayDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+  background-color: var(--slate-50);
+  border: 1px solid var(--slate-100);
+  font-size: 0.875rem;
+  color: var(--slate-800);
+}
+
+.priceLine {
+  margin-top: 0.2rem;
+  color: var(--slate-900);
+}
+
+/* Action row rendered on upcoming booking cards */
+.cardFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.cancelButton {
+  padding: 0.45rem 0.9rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--red-200);
+  background-color: var(--red-50);
+  color: var(--red-600);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.cancelButton:hover:not(:disabled) {
+  background-color: #fee2e2;
+}
+
+.cancelButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.cancelNote {
+  font-size: 0.8rem;
+  color: var(--slate-500);
+}
+
+/* Small footnote repeating the general 2:00 PM / 11:00 AM house rule */
+.footnote {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--slate-200);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--slate-500);
+}
+
+/* Guest name line shown on host booking cards (/host/bookings) */
+.guestLine {
+  font-size: 0.875rem;
+  color: var(--slate-600);
+}

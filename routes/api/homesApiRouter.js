@@ -12,4 +12,7 @@ homesApiRouter.get("/", homesApiController.getHomes);
 // Fetch details for a single home by its MongoDB _id
 homesApiRouter.get("/:homeId", homesApiController.getHomeById);
 
+// Public list of already-booked date ranges for one home (used by the Reserve page)
+homesApiRouter.get("/:homeId/booked-dates", homesApiController.getBookedDates);
+
 module.exports = homesApiRouter;

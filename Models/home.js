@@ -1,5 +1,7 @@
 const { default: mongoose } = require("mongoose");
 const { deletePhoto } = require("../utils/uploadUtil");
+// Booking model, used by the delete hook below to remove a deleted home's bookings
+const Booking = require("./booking");
 
 const homeSchema = new mongoose.Schema({
   name: { type: String, required: true },
@@ -42,6 +44,11 @@ homeSchema.post("findOneAndDelete", async function (deletedHome) {
       { favorites: deletedHome._id },
       { $pull: { favorites: deletedHome._id } },
     );
+
+  // Remove every booking (confirmed or cancelled) for the deleted home.
+  // Without this, those bookings would point to a home that no longer exists,
+  // and populate("home") on the Bookings pages would return null for them.
+  await Booking.deleteMany({ home: deletedHome._id });
 });
 
 module.exports = mongoose.model("Home", homeSchema);

@@ -9,11 +9,18 @@ const FALLBACK_IMAGE_URL =
  * HomeCard — reusable display card for a single home listing.
  *
  * Props:
- * - home: Home document from the API ({ _id, name, price, location, photoUrl, description }).
+ * - home: Home document from the API ({ _id, name, price, location, photoUrl, description, host }).
  * - children: Optional action slot rendered beside the Details link (e.g. FavouriteButton
  *   on the public list/favourites pages, or Edit/Delete buttons on the host list page).
  */
 function HomeCard({ home, children }) {
+  // Build the host's full name when `home.host` is populated with firstName/lastName.
+  // Checking typeof === "object" safely handles cases where `host` is missing or an unpopulated ID string.
+  const hostName =
+    home.host && typeof home.host === "object"
+      ? [home.host.firstName, home.host.lastName].filter(Boolean).join(" ")
+      : "";
+
   return (
     <div className={styles.card}>
       {/* Cover image container with 16:9 aspect ratio and fallback for missing/broken photos */}
@@ -59,6 +66,26 @@ function HomeCard({ home, children }) {
 
           {/* Home title (single-line truncated) */}
           <h4 className={styles.name}>{home.name}</h4>
+
+          {/* Host (owner) byline with a small user icon, shown when host info is populated */}
+          {hostName && (
+            <div className={styles.hostRow}>
+              <svg
+                className={styles.hostIcon}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                />
+              </svg>
+              <span className={styles.hostText}>Hosted by {hostName}</span>
+            </div>
+          )}
 
           {/* Optional description clamped to 2 lines */}
           {home.description && (

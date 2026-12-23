@@ -79,6 +79,13 @@ function HomeDetailPage() {
     return null;
   }
 
+  // Build the host's full name when `home.host` is populated with firstName/lastName.
+  // Checking typeof === "object" safely handles missing or unpopulated host references.
+  const hostName =
+    home.host && typeof home.host === "object"
+      ? [home.host.firstName, home.host.lastName].filter(Boolean).join(" ")
+      : "";
+
   return (
     <main className={styles.main}>
       <div className={styles.card}>
@@ -157,7 +164,7 @@ function HomeDetailPage() {
               <p className={styles.description}>{home.description}</p>
             )}
 
-            {/* Price info chip */}
+            {/* Price and host info chips */}
             <div className={styles.chipsRow}>
               <div className={styles.chip}>
                 <svg
@@ -178,6 +185,29 @@ function HomeDetailPage() {
                   <span className={styles.chipUnit}>/ night</span>
                 </span>
               </div>
+
+              {/* Host (owner) info chip displayed beside the price chip when host info is populated */}
+              {hostName && (
+                <div className={styles.chip}>
+                  <svg
+                    className={styles.chipIcon}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                    />
+                  </svg>
+                  <span className={styles.chipText}>
+                    <span className={styles.chipLabel}>Hosted by </span>
+                    {hostName}
+                  </span>
+                </div>
+              )}
             </div>
           </div>
 

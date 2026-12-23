@@ -18,3 +18,6 @@ yarn-error.log*
 .DS_Store
 Thumbs.db
 .vscode/
+
+# Local explanatory videos (not part of the repository)
+explanatory-videos/

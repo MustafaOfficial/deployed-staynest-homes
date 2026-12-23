@@ -135,3 +135,107 @@
 .secondaryButton:hover {
   background-color: var(--slate-200);
 }
+
+/* ---- Step 9: date pickers, booked ranges, stay summary, footnote ---- */
+
+/* Two date inputs side by side (stacked on very small screens) */
+.dateRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.dateLabel {
+  flex: 1;
+  min-width: 10rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--slate-500);
+}
+
+.dateInput {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--slate-200);
+  border-radius: 0.5rem;
+  font-size: 0.95rem;
+  color: var(--slate-900);
+  background-color: #ffffff;
+}
+
+/* Greyed look while check-out waits for a check-in date */
+.dateInput:disabled {
+  background-color: var(--slate-50);
+  cursor: not-allowed;
+}
+
+/* Box listing already-booked ranges */
+.bookedBox {
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background-color: var(--slate-50);
+  border: 1px solid var(--slate-100);
+  margin-bottom: 1rem;
+  font-size: 0.85rem;
+}
+
+.bookedTitle {
+  font-weight: 700;
+  color: var(--slate-900);
+  margin-bottom: 0.25rem;
+}
+
+.bookedEmpty {
+  color: var(--slate-500);
+}
+
+.bookedList {
+  margin: 0;
+  padding-left: 1.25rem;
+  color: var(--slate-800);
+}
+
+/* Arrive / Leave message and live price estimate */
+.stayBox {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--slate-200);
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+  color: var(--slate-800);
+}
+
+.estimate {
+  margin-top: 0.25rem;
+  color: var(--slate-900);
+}
+
+/* Small footnote with the general house rule */
+.footnote {
+  margin-top: 1.25rem;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--slate-500);
+}
+
+/* ---- Step 10: Confirm booking button ---- */
+
+/* Reset native button defaults so it matches the Link-based primaryButton styling */
+button.primaryButton {
+  border: none;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+/* Visual feedback when the button is disabled (invalid/clashing dates or request in flight) */
+button.primaryButton:disabled {
+  background-color: var(--slate-200);
+  color: var(--slate-500);
+  cursor: not-allowed;
+}

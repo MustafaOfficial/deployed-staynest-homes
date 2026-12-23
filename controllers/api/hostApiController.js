@@ -5,7 +5,35 @@
  * middleware in app.js, so only logged-in hosts can reach these handlers.
  */
 const Home = require("../../Models/home");
+const Booking = require("../../Models/booking");
 const { deletePhoto } = require("../../utils/uploadUtil");
+
+// GET /api/host/bookings returns the reservation history for this host's homes.
+exports.getHostBookings = async (req, res) => {
+  try {
+    // Find all homes owned by the logged-in host.
+    // Retrieve only their IDs because that's all we need.
+    const homes = await Home.find({
+      host: req.session.user._id
+    }).select("_id");
+
+    // Extract the IDs into an array for the $in operator.
+    const homeIds = homes.map(home => home._id);
+
+    // Include confirmed and cancelled stays, ordered by arrival date.
+    // Select only the listing details and guest names needed by the host page.
+    const bookings = await Booking.find({ home: { $in: homeIds } })
+      .populate("home", "name location photoUrl")
+      .populate("guest", "firstName lastName")
+      .sort({ checkIn: 1 });
+
+    return res.json({ bookings });
+  } catch (err) {
+    // Keep database details in the server logs and return a generic message.
+    console.error("Error fetching host bookings:", err);
+    return res.status(500).json({ message: "Failed to fetch host bookings." });
+  }
+};
 
 /**
  * Parses a price value from req.body (which arrives as a string in multipart/form-data)
@@ -34,8 +62,12 @@ function parsePositiveIntegerPrice(rawPrice) {
  */
 exports.getHostHomes = async (req, res) => {
   try {
-    // Filter by the authenticated host's session _id so each host only sees their own homes
-    const homes = await Home.find({ host: req.session.user._id });
+    // Filter by the authenticated host's session _id so each host only sees their own homes,
+    // and populate only the host's public name fields so HomeCard displays "Hosted by First Last".
+    const homes = await Home.find({ host: req.session.user._id }).populate(
+      "host",
+      "firstName lastName",
+    );
     return res.json({ homes });
   } catch (err) {
     console.error("Error fetching host homes in API:", err);

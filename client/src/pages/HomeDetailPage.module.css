@@ -236,6 +236,18 @@
   color: var(--slate-500);
 }
 
+/* Host (owner) chip text: muted "Hosted by" label paired with bold owner name */
+.chipText {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--slate-800);
+}
+
+.chipLabel {
+  font-weight: 400;
+  color: var(--slate-500);
+}
+
 /* Bottom action bar: stacked on mobile, side-by-side on >=640px */
 .actions {
   display: flex;
