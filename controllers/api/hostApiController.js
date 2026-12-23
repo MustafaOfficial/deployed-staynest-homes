@@ -37,16 +37,17 @@ exports.getHostBookings = async (req, res) => {
 };
 
 /**
- * Parses a price value from req.body (which arrives as a string in multipart/form-data)
- * and ensures it is a whole number >= 1. Returns the integer, or null if invalid.
+ * Parses a numeric value from req.body (which arrives as a string in multipart/form-data)
+ * and ensures it is a positive whole number >= 1. Used for both `price` and `capacity`.
+ * Returns the parsed integer, or null if missing/invalid.
  */
-function parsePositiveIntegerPrice(rawPrice) {
-  // Reject missing or blank values explicitly before Number() coercion
-  if (rawPrice === undefined || rawPrice === null || String(rawPrice).trim() === "") {
+function parsePositiveInteger(rawValue) {
+  // Reject missing or blank values explicitly before Number() coercion (Number("") is 0)
+  if (rawValue === undefined || rawValue === null || String(rawValue).trim() === "") {
     return null;
   }
 
-  const parsed = Number(rawPrice);
+  const parsed = Number(rawValue);
 
   // Number.isInteger rejects NaN, Infinity, and decimals (e.g. 12.5)
   if (!Number.isInteger(parsed) || parsed < 1) {
@@ -101,12 +102,12 @@ exports.createHome = async (req, res) => {
     });
   }
 
-  const { name, price, location, rating, description } = req.body;
+  const { name, price, location, capacity, rating, description } = req.body;
   // Leading "/" ensures image URLs resolve correctly from any client route
   const photoUrl = "/uploads/" + req.file.filename;
 
   // Validate price before saving; delete the already-uploaded photo if price is invalid
-  const parsedPrice = parsePositiveIntegerPrice(price);
+  const parsedPrice = parsePositiveInteger(price);
   if (parsedPrice === null) {
     deletePhoto(photoUrl);
     return res.status(422).json({
@@ -114,10 +115,20 @@ exports.createHome = async (req, res) => {
     });
   }
 
+  // Validate guest capacity before saving; delete the already-uploaded photo if invalid
+  const parsedCapacity = parsePositiveInteger(capacity);
+  if (parsedCapacity === null) {
+    deletePhoto(photoUrl);
+    return res.status(422).json({
+      message: "Capacity must be a whole number of at least 1.",
+    });
+  }
+
   const home = new Home({
     name,
     price: parsedPrice,
     location,
+    capacity: parsedCapacity,
     rating,
     photoUrl,
     description,
@@ -152,14 +163,14 @@ exports.createHome = async (req, res) => {
  * here the home is already loaded on `req.home` and verified to belong to this host.
  */
 exports.updateHome = async (req, res) => {
-  const { name, price, location, rating, description, removePhoto } = req.body;
+  const { name, price, location, capacity, rating, description, removePhoto } = req.body;
   const home = req.home;
   // Remember the old photo path so we only delete it after MongoDB saves successfully
   const previousPhotoUrl = home.photoUrl;
   const shouldDeletePreviousPhoto = Boolean(req.file) || removePhoto === "on";
 
   // Validate price before mutating or saving; clean up any newly uploaded file on failure
-  const parsedPrice = parsePositiveIntegerPrice(price);
+  const parsedPrice = parsePositiveInteger(price);
   if (parsedPrice === null) {
     if (req.file) deletePhoto("/uploads/" + req.file.filename);
     return res.status(422).json({
@@ -167,10 +178,20 @@ exports.updateHome = async (req, res) => {
     });
   }
 
+  // Validate guest capacity before mutating or saving; clean up any newly uploaded file on failure
+  const parsedCapacity = parsePositiveInteger(capacity);
+  if (parsedCapacity === null) {
+    if (req.file) deletePhoto("/uploads/" + req.file.filename);
+    return res.status(422).json({
+      message: "Capacity must be a whole number of at least 1.",
+    });
+  }
+
   try {
     home.name = name;
     home.price = parsedPrice;
     home.location = location;
+    home.capacity = parsedCapacity;
     home.rating = rating;
     home.description = description;
 

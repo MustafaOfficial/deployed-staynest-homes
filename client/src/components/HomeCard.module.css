@@ -109,6 +109,30 @@
   white-space: nowrap;
 }
 
+/* Subtle guest capacity row below the host byline */
+.capacityRow {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: 0.375rem;
+  font-size: 0.8125rem;
+  color: var(--slate-600);
+  font-weight: 500;
+}
+
+.capacityIcon {
+  width: 0.9375rem;
+  height: 0.9375rem;
+  color: var(--slate-400);
+  flex-shrink: 0;
+}
+
+.capacityText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* Description clamped to 2 lines */
 .description {
   font-size: 0.875rem;

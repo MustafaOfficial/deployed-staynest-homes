@@ -41,6 +41,7 @@ Several existing features are worth discussing in an interview.
 - [✅] Host property ownership and object-level authorization (`isHomeOwner` middleware + owner backfill script).
 - [✅] Helmet security headers (CSP and production HSTS) implemented.
 - [✅] Validated positive-integer nightly prices across Mongoose schema, Express API, and React form (plus legacy MongoDB string prices migrated via `migrateHomePrices.js`).
+- [✅] Required positive-integer guest `capacity` across Mongoose schema, Express API, and React Add/Edit form, displayed as a badge on `HomeDetailPage` and on `HomeCard` (with legacy homes backfilled to `2` via `scripts/backfillHomeCapacity.js`).
 
 The **EJS-to-React migration** is particularly worth highlighting. You can explain how you converted a server-rendered application into a React single-page application backed by Express APIs, how you restored sessions after a refresh, and how you handled protected routes.
 
@@ -62,7 +63,7 @@ I walked through the current reservation flow.
 |---|---|
 | [Mobile navigation overflows](client/src/components/Navbar.module.css#L14) | Add a responsive menu. At 390px, Logout was off-screen for guests and clipped for hosts. |
 | [Auth validation temporarily relaxed for local testing](validators/authValidator.js#L22) | Matching `.toLowerCase()` is now prepared in both signup and login (plus `Models/user.js`). Uncomment `.toLowerCase()`, `.isEmail()`, password strength, and `confirmPassword` rules before deploying. |
-| [MongoDB ID is displayed as “House No”](client/src/pages/HomeDetailPage.jsx#L149) | Use that space for useful property details such as capacity and bedrooms. |
+| [✅] ~~[MongoDB ID is displayed as “House No”](client/src/pages/HomeDetailPage.jsx#L149)~~ | Replaced with a required guest `capacity` badge on `HomeDetailPage` (and capacity line on `HomeCard`), collected in `HomeFormPage`, validated in `Models/home.js` & `hostApiController.js`, and backfilled for existing homes via `scripts/backfillHomeCapacity.js`. |
 | [Photos are stored on the local filesystem](middleware/uploadPhoto.js#L21) | If deployment storage is ephemeral, use persistent storage such as Cloudinary or a persistent disk. See [Render's storage documentation](https://render.com/docs/disks). |
 | Repeated fetch logic | Use the existing [API helper](client/src/api.js) consistently for requests and error handling. |
 

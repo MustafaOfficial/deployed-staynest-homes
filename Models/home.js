@@ -18,6 +18,18 @@ const homeSchema = new mongoose.Schema({
     },
   },
   location: { type: String, required: true },
+  // Store maximum guest capacity as a required positive whole number (same rules as price)
+  // so every listing clearly communicates how many guests it can host and stays ready for guest filtering.
+  capacity: {
+    type: Number,
+    required: [true, "Capacity is required"],
+    min: [1, "Capacity must be at least 1"],
+    validate: {
+      // Reject decimals (e.g. 2.5) and NaN/Infinity; guest count must be a whole number
+      validator: Number.isInteger,
+      message: "Capacity must be a whole number",
+    },
+  },
   rating: Number,
   photoUrl: String,
   description: String,

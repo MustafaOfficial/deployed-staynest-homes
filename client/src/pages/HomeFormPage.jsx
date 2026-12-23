@@ -47,7 +47,7 @@ function HomeFormPage() {
   // Load the existing home in Edit mode, or clear the form when switching back to Add mode
   useEffect(() => {
     if (!homeId) {
-      reset({ name: "", price: "", location: "", description: "" });
+      reset({ name: "", price: "", location: "", capacity: "", description: "" });
       setOriginalPhotoUrl("");
       setPreviewUrl("");
       setRemovePhoto(false);
@@ -94,6 +94,7 @@ function HomeFormPage() {
           name: data.home.name || "",
           price: data.home.price ?? "",
           location: data.home.location || "",
+          capacity: data.home.capacity ?? "",
           description: data.home.description || "",
         });
 
@@ -163,6 +164,8 @@ function HomeFormPage() {
     formData.append("name", submittedFormData.name);
     formData.append("price", submittedFormData.price);
     formData.append("location", submittedFormData.location);
+    // Include required guest capacity so the backend validates and stores it
+    formData.append("capacity", submittedFormData.capacity);
     formData.append("description", submittedFormData.description || "");
 
     // FileList from <input type="file"> stores the selected file at index 0
@@ -305,6 +308,33 @@ function HomeFormPage() {
             />
             {errors.location && (
               <p className={styles.fieldError}>{errors.location.message}</p>
+            )}
+          </div>
+
+          {/* Guest capacity (positive whole number matching backend validation) */}
+          <div>
+            <label htmlFor="capacity" className={styles.label}>
+              Guest Capacity
+            </label>
+            {/* Use type="number" with min="1" and step="1" so hosts enter a positive whole number */}
+            <input
+              type="number"
+              id="capacity"
+              min="1"
+              step="1"
+              placeholder="Enter max number of guests"
+              className={`${styles.input} ${errors.capacity ? styles.inputError : ""}`}
+              {...register("capacity", {
+                required: "Guest capacity is required.",
+                // Parse the input string into a JS number before running validate()
+                valueAsNumber: true,
+                validate: (val) =>
+                  (Number.isInteger(val) && val >= 1) ||
+                  "Capacity must be a whole number of at least 1.",
+              })}
+            />
+            {errors.capacity && (
+              <p className={styles.fieldError}>{errors.capacity.message}</p>
             )}
           </div>
 
