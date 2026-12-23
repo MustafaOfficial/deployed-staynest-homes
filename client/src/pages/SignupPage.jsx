@@ -62,6 +62,7 @@ function SignupPage() {
             "firstName",
             "lastName",
             "email",
+            "phone",
             "password",
             "confirmPassword",
             "role",
@@ -189,6 +190,37 @@ function SignupPage() {
             />
             {errors.email && (
               <p className={styles.fieldError}>{errors.email.message}</p>
+            )}
+          </div>
+
+          {/* Phone Number: digits-only contact number shared with hosts/guests for coordination */}
+          <div>
+            <label htmlFor="phone" className={styles.label}>
+              Phone Number
+            </label>
+            <input
+              type="tel"
+              inputMode="numeric"
+              id="phone"
+              placeholder="03001234567"
+              className={
+                errors.phone
+                  ? `${styles.input} ${styles.inputError}`
+                  : styles.input
+              }
+              {...register("phone", {
+                // Trim accidental surrounding spaces so validation matches the backend rule
+                setValueAs: (value) =>
+                  typeof value === "string" ? value.trim() : value,
+                required: "Phone number is required",
+                pattern: {
+                  value: /^\d{10,15}$/,
+                  message: "Phone number must be 10 to 15 digits (numbers only)",
+                },
+              })}
+            />
+            {errors.phone && (
+              <p className={styles.fieldError}>{errors.phone.message}</p>
             )}
           </div>
 

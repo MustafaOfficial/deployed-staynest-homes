@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import FavouriteButton from "../components/FavouriteButton.jsx";
 import styles from "./HomeDetailPage.module.css";
@@ -15,6 +16,8 @@ function HomeDetailPage() {
   // Read the dynamic :homeId segment from the URL
   const { homeId } = useParams();
   const navigate = useNavigate();
+  // Read login state from Redux so we know whether to show host contact details or a login prompt
+  const isLoggedIn = useSelector((state) => state.auth.isLoggedIn);
 
   // Single home document returned by /api/homes/:homeId ({ home: {...} })
   const [home, setHome] = useState(null);
@@ -56,7 +59,8 @@ function HomeDetailPage() {
     }
 
     loadHome();
-  }, [homeId, navigate]);
+    // Re-fetch when isLoggedIn changes so logging in/out updates the host's contact details
+  }, [homeId, navigate, isLoggedIn]);
 
   if (loading) {
     return (
@@ -79,12 +83,15 @@ function HomeDetailPage() {
     return null;
   }
 
-  // Build the host's full name when `home.host` is populated with firstName/lastName.
+  // Build the host's full name and contact fields when `home.host` is populated.
   // Checking typeof === "object" safely handles missing or unpopulated host references.
-  const hostName =
-    home.host && typeof home.host === "object"
-      ? [home.host.firstName, home.host.lastName].filter(Boolean).join(" ")
-      : "";
+  const hostObj =
+    home.host && typeof home.host === "object" ? home.host : null;
+  const hostName = hostObj
+    ? [hostObj.firstName, hostObj.lastName].filter(Boolean).join(" ")
+    : "";
+  const hostPhone = hostObj?.phone || "";
+  const hostEmail = hostObj?.email || "";
 
   return (
     <main className={styles.main}>
@@ -207,6 +214,80 @@ function HomeDetailPage() {
                     {hostName}
                   </span>
                 </div>
+              )}
+            </div>
+
+            {/* Host Contact box: clickable tel/mailto links for logged-in users, or a login prompt */}
+            <div className={styles.contactBox}>
+              <h2 className={styles.contactTitle}>Host Contact</h2>
+
+              {isLoggedIn ? (
+                <div className={styles.contactList}>
+                  <div className={styles.contactRow}>
+                    <svg
+                      className={styles.contactIcon}
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
+                      />
+                    </svg>
+                    <span className={styles.contactLabel}>Phone:</span>
+                    {hostPhone ? (
+                      <a
+                        href={`tel:${hostPhone}`}
+                        className={styles.contactLink}
+                      >
+                        {hostPhone}
+                      </a>
+                    ) : (
+                      <span className={styles.contactFallback}>
+                        Not provided
+                      </span>
+                    )}
+                  </div>
+
+                  <div className={styles.contactRow}>
+                    <svg
+                      className={styles.contactIcon}
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                      />
+                    </svg>
+                    <span className={styles.contactLabel}>Email:</span>
+                    {hostEmail ? (
+                      <a
+                        href={`mailto:${hostEmail}`}
+                        className={styles.contactLink}
+                      >
+                        {hostEmail}
+                      </a>
+                    ) : (
+                      <span className={styles.contactFallback}>
+                        Not provided
+                      </span>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <p className={styles.loginPrompt}>
+                  <Link to="/login" className={styles.loginPromptLink}>
+                    Log in
+                  </Link>{" "}
+                  to view host contact details.
+                </p>
               )}
             </div>
           </div>

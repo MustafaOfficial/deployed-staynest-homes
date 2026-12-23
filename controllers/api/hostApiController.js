@@ -21,10 +21,11 @@ exports.getHostBookings = async (req, res) => {
     const homeIds = homes.map(home => home._id);
 
     // Include confirmed and cancelled stays, ordered by arrival date.
-    // Select only the listing details and guest names needed by the host page.
+    // Select the listing details plus the guest's name and contact info (email, phone)
+    // so the host can contact guests who booked their homes (never expose password).
     const bookings = await Booking.find({ home: { $in: homeIds } })
       .populate("home", "name location photoUrl")
-      .populate("guest", "firstName lastName")
+      .populate("guest", "firstName lastName email phone")
       .sort({ checkIn: 1 });
 
     return res.json({ bookings });

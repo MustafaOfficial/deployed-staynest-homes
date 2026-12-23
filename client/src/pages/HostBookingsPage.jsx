@@ -105,6 +105,9 @@ function HostBookingsPage() {
       ? `${booking.guest.firstName || ""} ${booking.guest.lastName || ""}`.trim() ||
         "Guest"
       : "Guest";
+    // Extract guest contact fields safely (older accounts may not have a phone yet)
+    const guestPhone = booking.guest?.phone || "";
+    const guestEmail = booking.guest?.email || "";
 
     let badgeLabel = "Confirmed";
     let badgeClass = styles.badgeConfirmed;
@@ -155,10 +158,41 @@ function HostBookingsPage() {
             <span className={`${styles.badge} ${badgeClass}`}>{badgeLabel}</span>
           </div>
 
-          {/* Guest name so the host knows who booked this stay */}
-          <p className={styles.guestLine}>
-            <strong>Guest:</strong> {guestName}
-          </p>
+          {/* Guest name and contact info so the host can reach the guest directly */}
+          <div className={styles.guestInfo}>
+            <p className={styles.guestLine}>
+              <strong>Guest:</strong> {guestName}
+            </p>
+            <div className={styles.guestContactRow}>
+              <span className={styles.guestContactItem}>
+                <strong>Phone:</strong>{" "}
+                {guestPhone ? (
+                  <a
+                    href={`tel:${guestPhone}`}
+                    className={styles.contactLink}
+                  >
+                    {guestPhone}
+                  </a>
+                ) : (
+                  <span className={styles.contactFallback}>Not provided</span>
+                )}
+              </span>
+
+              <span className={styles.guestContactItem}>
+                <strong>Email:</strong>{" "}
+                {guestEmail ? (
+                  <a
+                    href={`mailto:${guestEmail}`}
+                    className={styles.contactLink}
+                  >
+                    {guestEmail}
+                  </a>
+                ) : (
+                  <span className={styles.contactFallback}>Not provided</span>
+                )}
+              </span>
+            </div>
+          </div>
 
           {/* Stay timing (fixed house rule) and frozen price saved at booking time */}
           <div className={styles.stayDetails}>

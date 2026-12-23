@@ -24,6 +24,8 @@ Whenever I write `commit` (or ask how to commit my changes), give me the exact G
 3. Staging changes (`git add .`, or noting any files/folders to ignore first).
 4. Committing with both a concise **heading** (subject line) and a clear **subheading / body** explaining the changes:
    `git commit -m "<heading>" -m "<subheading / details>"`
+5. Pushing the branch to the remote (`git push -u origin <branch-name>` for a new branch, or `git push` for an existing tracked branch).
+6. If the repo name/URL changed, checking the remote URL (`git remote -v`), updating it (`git remote set-url origin <new-repo-url>`), and checking available branches (`git branch -a`).
 
 
 # Project Rules

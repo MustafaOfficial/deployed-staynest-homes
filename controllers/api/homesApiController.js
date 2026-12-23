@@ -41,12 +41,14 @@ exports.getHomeById = async (req, res) => {
   }
 
   try {
-    // Populate only the host's public name fields so HomeDetailPage can show the owner
-    // without exposing sensitive User fields like email or password.
-    const home = await Home.findById(homeId).populate(
-      "host",
-      "firstName lastName",
-    );
+    // Only share the host's contact details (email and phone) with logged-in users.
+    // Logged-out visitors only receive the host's public name so contact info stays off the wire.
+    const isLoggedIn = Boolean(req.session?.isLoggedIn && req.session?.user);
+    const hostFields = isLoggedIn
+      ? "firstName lastName email phone"
+      : "firstName lastName";
+
+    const home = await Home.findById(homeId).populate("host", hostFields);
     if (!home) {
       return res.status(404).json({ message: "Home not found." });
     }

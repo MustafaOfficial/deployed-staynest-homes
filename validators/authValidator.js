@@ -34,6 +34,15 @@ const signupValidation = [
       }
     }),
 
+  // Phone Number: digits only (10-15 digits) so hosts and guests can contact each other
+  body("phone")
+    .trim() // Remove accidental leading/trailing whitespace before checking digits
+    .notEmpty()
+    .withMessage("Phone number is required")
+    .bail() // Stop here if empty so the regex error does not also appear
+    .matches(/^\d{10,15}$/)
+    .withMessage("Phone number must be 10 to 15 digits (numbers only)"),
+
   // Password
   body("password")
     .notEmpty()

@@ -76,6 +76,8 @@ exports.postLogin = async (req, res) => {
         firstName: user.firstName,
         lastName: user.lastName,
         email: user.email,
+        // Include phone in the session user object (fallback to "" for legacy accounts)
+        phone: user.phone || "",
         role: user.role,
       };
 
@@ -141,11 +143,13 @@ exports.postSignup = async (req, res) => {
     // Hash the password with 12 salt rounds (never store plain-text passwords)
     const hashedPassword = await bcrypt.hash(req.body.password, 12);
 
-    // Create and save the new user document (email was already normalized by signupValidation)
+    // Create and save the new user document (email and phone were already normalized by signupValidation)
     const user = new User({
       firstName: req.body.firstName,
       lastName: req.body.lastName,
       email: req.body.email,
+      // Save the validated 10-15 digit phone number so hosts and guests can contact each other
+      phone: req.body.phone,
       password: hashedPassword,
       role: req.body.role,
     });
