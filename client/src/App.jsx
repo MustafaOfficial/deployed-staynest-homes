@@ -1,9 +1,11 @@
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Navigate, Route, Routes } from "react-router-dom";
+import GuestOnlyRoute from "./components/GuestOnlyRoute.jsx";
 import HostRoute from "./components/HostRoute.jsx";
 import Layout from "./components/Layout.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
+import TravellerOnlyRoute from "./components/TravellerOnlyRoute.jsx";
 import BookingsPage from "./pages/BookingsPage.jsx";
 import FavouritesPage from "./pages/FavouritesPage.jsx";
 import HomeAddedPage from "./pages/HomeAddedPage.jsx";
@@ -14,6 +16,7 @@ import HostBookingsPage from "./pages/HostBookingsPage.jsx";
 import HostHomeListPage from "./pages/HostHomeListPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
+import ProfilePage from "./pages/ProfilePage.jsx";
 import ReservePage from "./pages/ReservePage.jsx";
 import SignupPage from "./pages/SignupPage.jsx";
 import { clearAuth, setAuth } from "./store/authSlice.js";
@@ -129,17 +132,31 @@ function App() {
         {/* Redirect the root URL (/) to /home using replace so Back navigation isn't trapped */}
         <Route path="/" element={<Navigate to="/home" replace />} />
 
-        {/* Public home browsing & authentication pages */}
-        <Route path="/home" element={<HomeListPage />} />
+        {/* Home detail page: accessible in both Traveller and Host modes (e.g. Details link on host cards) */}
         <Route path="/home/:homeId" element={<HomeDetailPage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/signup" element={<SignupPage />} />
 
-        {/* Protected routes (must be logged in; ProtectedRoute redirects to /login otherwise) */}
+        {/* Traveller routes: redirects hosts currently in Host mode to /host/host-home-list */}
+        <Route element={<TravellerOnlyRoute />}>
+          <Route path="/home" element={<HomeListPage />} />
+
+          {/* Protected traveller routes (must also be logged in; redirects to /login otherwise) */}
+          <Route element={<ProtectedRoute />}>
+            <Route path="/favourites" element={<FavouritesPage />} />
+            <Route path="/bookings" element={<BookingsPage />} />
+            <Route path="/reserve/:homeId" element={<ReservePage />} />
+          </Route>
+        </Route>
+
+        {/* Logged-out only routes: redirects already authenticated users to /home */}
+        <Route element={<GuestOnlyRoute />}>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/signup" element={<SignupPage />} />
+        </Route>
+
+        {/* Protected routes available in both Traveller and Host modes */}
         <Route element={<ProtectedRoute />}>
-          <Route path="/favourites" element={<FavouritesPage />} />
-          <Route path="/bookings" element={<BookingsPage />} />
-          <Route path="/reserve/:homeId" element={<ReservePage />} />
+          {/* Temporary placeholder route for the logged-in user's profile page */}
+          <Route path="/profile" element={<ProfilePage />} />
         </Route>
 
         {/* Host-only routes (must be logged in with role === "host"; HostRoute redirects

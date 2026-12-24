@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import HomeCard from "../components/HomeCard.jsx";
+// Shared SVG icon from Icons.jsx
+import { HeartIcon } from "../components/Icons.jsx";
 import {
   removeFavouriteItem,
   retryFavourites,
@@ -117,19 +119,7 @@ function FavouritesPage() {
                 onClick={() => handleRemove(home._id)}
                 disabled={removingId === home._id}
               >
-                <svg
-                  className={styles.removeIcon}
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
-                  />
-                </svg>
+                <HeartIcon className={styles.removeIcon} />
                 {removingId === home._id ? "Removing..." : "Remove"}
               </button>
             </HomeCard>

@@ -1,4 +1,6 @@
 import { Link } from "react-router-dom";
+// Shared SVG icon components from Icons.jsx
+import { EyeIcon, LocationIcon, UserIcon, UsersIcon } from "./Icons.jsx";
 import styles from "./HomeCard.module.css";
 
 // Default house photo used when a home has an empty photoUrl or its image fails to load
@@ -42,25 +44,7 @@ function HomeCard({ home, children }) {
         <div>
           {/* Location badge with pin icon */}
           <div className={styles.location}>
-            <svg
-              className={styles.icon}
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-              />
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-              />
-            </svg>
+            <LocationIcon className={styles.icon} />
             <span className={styles.locationText}>{home.location}</span>
           </div>
 
@@ -70,19 +54,7 @@ function HomeCard({ home, children }) {
           {/* Host (owner) byline with a small user icon, shown when host info is populated */}
           {hostName && (
             <div className={styles.hostRow}>
-              <svg
-                className={styles.hostIcon}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                />
-              </svg>
+              <UserIcon className={styles.hostIcon} />
               <span className={styles.hostText}>Hosted by {hostName}</span>
             </div>
           )}
@@ -90,19 +62,7 @@ function HomeCard({ home, children }) {
           {/* Guest capacity row with users icon, shown when the home has a capacity value */}
           {home.capacity && (
             <div className={styles.capacityRow}>
-              <svg
-                className={styles.capacityIcon}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
-                />
-              </svg>
+              <UsersIcon className={styles.capacityIcon} />
               <span className={styles.capacityText}>
                 Capacity: {home.capacity}{" "}
                 {home.capacity === 1 ? "guest" : "guests"}
@@ -129,23 +89,7 @@ function HomeCard({ home, children }) {
           <div className={styles.actions}>
             {children}
             <Link to={`/home/${home._id}`} className={styles.detailsLink}>
-              <svg
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                />
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                />
-              </svg>
+              <EyeIcon />
               Details
             </Link>
           </div>

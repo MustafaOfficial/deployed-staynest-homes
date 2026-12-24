@@ -74,6 +74,50 @@
   }
 }
 
+/* Top header row pairing the page title + count badge with the Add Home action button.
+   Uses flex-wrap so the button wraps cleanly onto a second line on narrow mobile screens. */
+.headerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Keeps the heading and home count badge grouped together on the left side of the header */
+.headerTitleGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Primary rose button at the top of HostHomeListPage linking to /host/add-home */
+.addHomeButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  padding: 0.625rem 1.125rem;
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: var(--rose-600);
+  box-shadow: 0 4px 6px -1px rgba(225, 29, 72, 0.2);
+  white-space: nowrap;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.addHomeButton:hover {
+  background-color: var(--rose-700);
+}
+
+.addHomeButton:active {
+  transform: scale(0.95);
+}
+
 /* Blue Edit link button rendered inside HomeCard's action row */
 .editLink {
   flex: 1;

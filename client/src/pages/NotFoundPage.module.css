@@ -1,14 +1,21 @@
 /* Centered 404 container matching views/error404.ejs.
-   Subtracts the sticky Navbar height (4rem + 1px bottom border) so the message
-   is vertically centered in the remaining viewport space without scrolling. */
+   On mobile (< 640px), subtracts the slim top brand header (3.25rem) plus the
+   body bottom padding reserved for the fixed bottom nav bar (4.25rem). */
 .container {
-  min-height: calc(100vh - 4rem - 1px);
+  min-height: calc(100vh - 7.5rem);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
   padding: 2rem 1rem;
+}
+
+/* On tablet/desktop (>= 640px), only subtract the sticky top Navbar (4rem + 1px border). */
+@media (min-width: 640px) {
+  .container {
+    min-height: calc(100vh - 4rem - 1px);
+  }
 }
 
 /* Large rose "404" display heading matching Tailwind's text-8xl font-extrabold text-rose-600 */

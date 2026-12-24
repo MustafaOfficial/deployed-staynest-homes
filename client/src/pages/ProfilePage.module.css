@@ -1,0 +1,63 @@
+/* Centered page container keeping the profile card compact and readable on all screens */
+.main {
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+/* White rounded card matching the look of ReservePage and Form pages */
+.card {
+  background-color: #ffffff;
+  padding: 1.5rem;
+  border-radius: 1rem;
+  border: 1px solid var(--slate-100);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+@media (min-width: 640px) {
+  .card {
+    padding: 2rem;
+  }
+}
+
+/* Page heading and placeholder subtitle */
+.title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--slate-900);
+  margin-bottom: 0.25rem;
+}
+
+.subtitle {
+  font-size: 0.875rem;
+  color: var(--slate-500);
+  margin-bottom: 1.5rem;
+}
+
+/* Divider row separating profile details from account actions like Logout */
+.actions {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--slate-100);
+}
+
+/* Red-tinted Logout button matching the cancelButton palette in BookingsPage.module.css */
+.logoutButton {
+  padding: 0.625rem 1.25rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--red-200);
+  background-color: var(--red-50);
+  color: var(--red-600);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.logoutButton:hover:not(:disabled) {
+  background-color: #fee2e2;
+}
+
+.logoutButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

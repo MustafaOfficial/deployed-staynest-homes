@@ -2,19 +2,25 @@ import { useSelector } from "react-redux";
 import { Link, Navigate, Outlet } from "react-router-dom";
 
 /**
- * HostRoute — layout-style route guard for pages that require a logged-in host.
+ * HostRoute — layout-style route guard for pages that require a logged-in host
+ * currently using Host mode.
  *
- * Used in App.jsx as `<Route element={<HostRoute />}>` wrapping `/host/...` routes (`/host/host-home-list`, `/host/add-home`, `/host/edit-home/:homeId`, `/host/home-added`).
+ * Used in App.jsx as `<Route element={<HostRoute />}>` wrapping `/host/...` routes
+ * (`/host/host-home-list`, `/host/bookings`, `/host/add-home`, `/host/edit-home/:homeId`,
+ * `/host/home-added`).
  *
  * Behaviour:
  * - Not logged in -> redirect to `/login` (using `replace` so Back isn't trapped).
  * - Logged in as a non-host (e.g. "guest") -> show a 403 message with a link home.
- * - Logged in with `role === "host"` -> render `<Outlet />` for the matched child route.
+ * - Logged in as a host who switched to Traveller mode (`viewMode !== "host"`) ->
+ *   redirect to `/home` so host-only pages stay hidden until they switch back.
+ * - Logged in with `role === "host"` and `viewMode === "host"` -> render `<Outlet />`.
  */
 function HostRoute() {
-  // Read login status and user object from the Redux auth slice
+  // Read login status, user object, and UI viewMode from the Redux auth slice
   const isLoggedIn = useSelector((state) => state.auth.isLoggedIn);
   const user = useSelector((state) => state.auth.user);
+  const viewMode = useSelector((state) => state.auth.viewMode);
 
   // role is "guest" or "host"; optional chaining avoids a crash if user is null
   const role = user?.role;
@@ -35,7 +41,12 @@ function HostRoute() {
     );
   }
 
-  // User is logged in as a host — render the nested host route
+  // Hosts who switched to Traveller mode are redirected away from host-exclusive pages
+  if (viewMode !== "host") {
+    return <Navigate to="/home" replace />;
+  }
+
+  // User is logged in as a host in Host mode — render the nested host route
   return <Outlet />;
 }
 

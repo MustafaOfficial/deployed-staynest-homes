@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import HomeCard from "../components/HomeCard.jsx";
+// Shared SVG icon components from Icons.jsx
+import { EditIcon, PlusIcon, TrashIcon } from "../components/Icons.jsx";
 import styles from "./HostHomeListPage.module.css";
 import listStyles from "./HomeListPage.module.css";
 
@@ -94,12 +96,24 @@ function HostHomeListPage() {
         </div>
       )}
 
-      {/* Section header with title and dynamic home count badge */}
-      <div className={listStyles.header}>
-        <h1 className={listStyles.title}>Registered Homes</h1>
-        <span className={listStyles.countBadge}>
-          {homes.length} {homes.length === 1 ? "Home" : "Homes"}
-        </span>
+      {/* Section header with title, dynamic home count badge, and an Add Home button.
+          The button only renders when homes.length > 0 because the empty-state CTA card
+          above already displays a prominent Add Home button when the host has 0 homes. */}
+      <div className={styles.headerRow}>
+        <div className={styles.headerTitleGroup}>
+          <h1 className={listStyles.title}>Registered Homes</h1>
+          <span className={listStyles.countBadge}>
+            {homes.length} {homes.length === 1 ? "Home" : "Homes"}
+          </span>
+        </div>
+
+        {/* Link styled as a primary button so hosts can add another home directly from their list */}
+        {homes.length > 0 && (
+          <Link to="/host/add-home" className={styles.addHomeButton}>
+            <PlusIcon className={styles.actionIcon} />
+            Add Home
+          </Link>
+        )}
       </div>
 
       {/* Render the responsive HomeCard grid with Edit links, or the empty state */}
@@ -111,19 +125,7 @@ function HostHomeListPage() {
                 to={"/host/edit-home/" + home._id}
                 className={styles.editLink}
               >
-                <svg
-                  className={styles.actionIcon}
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                  />
-                </svg>
+                <EditIcon className={styles.actionIcon} />
                 Edit
               </Link>
               <button
@@ -131,19 +133,7 @@ function HostHomeListPage() {
                 className={styles.deleteButton}
                 onClick={() => handleDelete(home._id)}
               >
-                <svg
-                  className={styles.actionIcon}
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                  />
-                </svg>
+                <TrashIcon className={styles.actionIcon} />
                 Delete
               </button>
             </HomeCard>

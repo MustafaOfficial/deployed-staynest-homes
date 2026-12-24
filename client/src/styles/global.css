@@ -32,9 +32,12 @@
   padding: 0;
 }
 
-/* Base page background, system sans-serif font stack, and default slate text colour */
+/* Base page background, system sans-serif font stack, and default slate text colour.
+   Bottom padding on phones (< 640px) reserves room for the fixed bottom navigation bar
+   (plus the safe-area inset on notched devices) so page content is never covered. */
 body {
   min-height: 100vh;
+  padding-bottom: calc(4.25rem + env(safe-area-inset-bottom));
   font-family:
     ui-sans-serif,
     system-ui,
@@ -49,6 +52,13 @@ body {
   color: var(--slate-800);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Remove mobile bottom-bar clearance on tablet/desktop where the navbar sits at the top */
+@media (min-width: 640px) {
+  body {
+    padding-bottom: 0;
+  }
 }
 
 /* Sensible defaults for links, form controls, and responsive images */
