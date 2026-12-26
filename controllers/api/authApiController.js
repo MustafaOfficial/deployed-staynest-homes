@@ -166,3 +166,150 @@ exports.postSignup = async (req, res) => {
     });
   }
 };
+
+/**
+ * PATCH /api/auth/become-host
+ * Upgrades the currently logged-in guest account to a host account in MongoDB,
+ * updates the active Express session so the user does not need to log in again,
+ * and returns the updated session user object as JSON.
+ */
+exports.patchBecomeHost = async (req, res) => {
+  try {
+    // Look up the logged-in user document using the ID stored in the session
+    const user = await User.findById(req.session.user._id);
+    if (!user) {
+      return res.status(404).json({
+        message: "User account not found.",
+      });
+    }
+
+    // Only write to MongoDB if the account is not already a host (makes repeated calls safe)
+    if (user.role !== "host") {
+      user.role = "host";
+      await user.save();
+    }
+
+    // Update the in-memory session so `isHost` middleware allows host routes immediately
+    req.session.user.role = "host";
+
+    // Explicitly persist the updated session to MongoDB before responding so the next
+    // API call from React is guaranteed to see `role === "host"`
+    req.session.save((saveErr) => {
+      if (saveErr) {
+        console.error("Session save error during become-host upgrade:", saveErr);
+        return res.status(500).json({
+          message: "Something went wrong. Please try again.",
+        });
+      }
+
+      return res.json({ user: req.session.user });
+    });
+  } catch (err) {
+    console.error("Server error during become-host upgrade:", err);
+    return res.status(500).json({
+      message: "Something went wrong on the server. Please try again.",
+    });
+  }
+};
+
+/**
+ * PATCH /api/auth/profile
+ * Updates the logged-in user's firstName, lastName, and phone in MongoDB,
+ * syncs the active Express session so refreshed pages keep the new values,
+ * and returns the updated session user object as JSON.
+ */
+exports.patchProfile = async (req, res) => {
+  // Check results from updateProfileValidation middleware
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(422).json({ errors: errors.array() });
+  }
+
+  try {
+    // Look up the logged-in user document by the ID stored in the session
+    const user = await User.findById(req.session.user._id);
+    if (!user) {
+      return res.status(404).json({
+        message: "User account not found.",
+      });
+    }
+
+    // Apply the validated and trimmed profile fields (email and role are not editable here)
+    user.firstName = req.body.firstName;
+    user.lastName = req.body.lastName;
+    user.phone = req.body.phone;
+    await user.save();
+
+    // Update the in-memory session user so GET /api/auth/me immediately reflects the edits
+    req.session.user.firstName = user.firstName;
+    req.session.user.lastName = user.lastName;
+    req.session.user.phone = user.phone;
+
+    // Persist the updated session to MongoDB before responding so subsequent requests see it
+    req.session.save((saveErr) => {
+      if (saveErr) {
+        console.error("Session save error during profile update:", saveErr);
+        return res.status(500).json({
+          message: "Something went wrong. Please try again.",
+        });
+      }
+
+      return res.json({
+        user: req.session.user,
+        message: "Profile updated successfully.",
+      });
+    });
+  } catch (err) {
+    console.error("Server error during profile update:", err);
+    return res.status(500).json({
+      message: "Something went wrong on the server. Please try again.",
+    });
+  }
+};
+
+/**
+ * PATCH /api/auth/password
+ * Verifies the logged-in user's current password with bcrypt, hashes the new
+ * password with 12 salt rounds, and saves it to MongoDB.
+ */
+exports.patchPassword = async (req, res) => {
+  // Check results from changePasswordValidation middleware
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(422).json({ errors: errors.array() });
+  }
+
+  try {
+    // Look up the logged-in user document (needed to read the stored password hash)
+    const user = await User.findById(req.session.user._id);
+    if (!user) {
+      return res.status(404).json({
+        message: "User account not found.",
+      });
+    }
+
+    // Confirm the current password matches the stored bcrypt hash before allowing a change
+    const isCurrentPasswordCorrect = await bcrypt.compare(
+      req.body.currentPassword,
+      user.password,
+    );
+    if (!isCurrentPasswordCorrect) {
+      return res.status(400).json({
+        errors: [{ msg: "Current password is incorrect." }],
+      });
+    }
+
+    // Hash the new password with 12 salt rounds (matching postSignup) and save to MongoDB
+    user.password = await bcrypt.hash(req.body.newPassword, 12);
+    await user.save();
+
+    return res.json({
+      message: "Password updated successfully.",
+    });
+  } catch (err) {
+    console.error("Server error during password change:", err);
+    return res.status(500).json({
+      message: "Something went wrong on the server. Please try again.",
+    });
+  }
+};
