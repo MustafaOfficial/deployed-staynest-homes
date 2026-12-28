@@ -21,3 +21,9 @@ Thumbs.db
 
 # Local explanatory videos (not part of the repository)
 explanatory-videos/
+
+# Local plans & AI agent files
+Plans/
+.agents/
+AGENTS.md
+GEMINI.md
