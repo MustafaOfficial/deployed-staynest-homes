@@ -24,3 +24,6 @@ explanatory-videos/
 
 # Local AI agent skills
 .agents/
+
+# Keep this local plan note untracked
+_Plans/TOGGLE_GITIGNORE_TRACKING.md
