@@ -24,6 +24,11 @@ function LoginPage() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
+  const demoEmail = "demo.host@staynest.com";
+  const demoPassword = "demohost981";
+
+  const guestEmail = "demo.guest@staynest.com";
+  const guestPassword = "demoguest981";
   // register: connects an <input> to React Hook Form (wires up name, ref, onChange, onBlur)
   // handleSubmit: prevents browser reload, runs validation rules, and only calls onSubmit if valid
   // errors: holds any active validation errors keyed by field name (e.g. errors.email?.message)
@@ -65,9 +70,7 @@ function LoginPage() {
       navigate("/home");
     } catch {
       // Network failure or server offline
-      setServerErrors([
-        "Could not connect to the server. Please try again.",
-      ]);
+      setServerErrors(["Could not connect to the server. Please try again."]);
     }
   }
 
@@ -138,6 +141,53 @@ function LoginPage() {
             Sign Up
           </Link>
         </p>
+      </div>
+      {/* Center the demo login buttons below the card with spacing between them */}
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          gap: "12px",
+          marginTop: "16px",
+        }}
+      >
+        <button
+          type="button"
+          className={styles.button}
+          // Override styles.button so the demo buttons look compact below the card
+          style={{
+            width: "auto",
+            fontSize: "0.75rem",
+            padding: "0.375rem 0.75rem",
+          }}
+          disabled={isSubmitting}
+          onClick={handleSubmit(
+            () => onSubmit({ email: demoEmail, password: demoPassword }),
+            // second function runs if the empty form fails validation
+            () => onSubmit({ email: demoEmail, password: demoPassword }),
+          )}
+        >
+          Try as Host (demo)
+        </button>
+
+        {/* Demo Guest Button*/}
+        <button
+          type="button"
+          className={styles.button}
+          // Override styles.button so the demo buttons look compact below the card
+          style={{
+            width: "auto",
+            fontSize: "0.75rem",
+            padding: "0.375rem 0.75rem",
+          }}
+          disabled={isSubmitting}
+          onClick={handleSubmit(
+            () => onSubmit({ email: guestEmail, password: guestPassword }),
+            () => onSubmit({ email: guestEmail, password: guestPassword }),
+          )}
+        >
+          Try as Guest (demo)
+        </button>
       </div>
     </main>
   );

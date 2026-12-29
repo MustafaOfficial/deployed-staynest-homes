@@ -24,6 +24,7 @@ explanatory-videos/
 
 # Local plans & AI agent files
 Plans/
+_Plans/
 .agents/
 AGENTS.md
 GEMINI.md
