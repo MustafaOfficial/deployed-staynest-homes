@@ -21,3 +21,6 @@ Thumbs.db
 
 # Local explanatory videos (not part of the repository)
 explanatory-videos/
+
+# Local AI agent skills
+.agents/

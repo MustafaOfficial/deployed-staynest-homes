@@ -1,8 +1,99 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import {
+  CalendarIcon,
+  ChevronLeftIcon,
+  EditIcon,
+  HeartIcon,
+  HomeIcon,
+  LoginIcon,
+  MailIcon,
+  PhoneIcon,
+  ProfileIcon,
+  UserIcon,
+} from "../components/Icons.jsx";
 import { clearAuth, setAuth, updateUser } from "../store/authSlice.js";
 import styles from "./ProfilePage.module.css";
+
+/**
+ * Local padlock icon matching the stroke style in Icons.jsx so we keep all
+ * Profile page upgrades scoped strictly to ProfilePage.jsx and its CSS Module.
+ */
+function LockIcon({ className }) {
+  return (
+    <svg
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+    >
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+      />
+    </svg>
+  );
+}
+
+/**
+ * Renders one Activity Summary stat tile.
+ * Becomes a clickable <Link> with a subtle right chevron when `to` is provided
+ * (meaning the current role/mode can visit that route), or stays a static <div>
+ * with a tooltip hint so clicking never triggers an unexpected redirect.
+ */
+function ActivityTile({
+  to,
+  icon,
+  iconClassName,
+  value,
+  label,
+  disabledHint,
+}) {
+  const tileBody = (
+    <>
+      <div className={styles.statTopRow}>
+        <span
+          className={`${styles.statIcon} ${iconClassName}`}
+          aria-hidden="true"
+        >
+          {icon}
+        </span>
+
+        {/* Show a right-pointing chevron only on tiles that navigate somewhere */}
+        {to && <ChevronLeftIcon className={styles.statChevron} />}
+      </div>
+
+      <span className={styles.statValue}>{value}</span>
+      <span className={styles.statLabel}>{label}</span>
+
+      {/* Clarify why a tile is non-clickable when viewed from the other UI mode */}
+      {!to && disabledHint && (
+        <span className={styles.statHint}>{disabledHint}</span>
+      )}
+    </>
+  );
+
+  if (to) {
+    return (
+      <Link to={to} className={`${styles.statCard} ${styles.statCardLink}`}>
+        {tileBody}
+      </Link>
+    );
+  }
+
+  return (
+    <div
+      className={`${styles.statCard} ${styles.statCardMuted}`}
+      title={disabledHint}
+    >
+      {tileBody}
+    </div>
+  );
+}
 
 /**
  * ProfilePage — `/profile` page (protected by ProtectedRoute).
@@ -26,6 +117,11 @@ function ProfilePage() {
   // Role flags control which badges, activity stats, and actions are displayed
   const isGuest = user?.role === "guest";
   const isHost = user?.role === "host";
+
+  // Match TravellerOnlyRoute and HostRoute guards so activity tiles only link
+  // to routes the user can actually open in their active UI mode.
+  const canBrowseTraveller = isGuest || viewMode === "traveller";
+  const canBrowseHost = isHost && viewMode === "host";
 
   // Build friendly display values from the user object (with safe fallbacks)
   const fullName =
@@ -355,70 +451,105 @@ function ProfilePage() {
 
   return (
     <main className={styles.main}>
-      <div className={styles.card}>
-        {/* Profile header showing initials avatar, full name, email, and role/mode badges */}
-        <header className={styles.header}>
-          <div className={styles.avatar} aria-hidden="true">
-            {initials}
-          </div>
+      {/* Stacked multi-card dashboard wrapper spacing the hero and section cards evenly */}
+      <div className={styles.stack}>
+        {/* Dedicated hero card with a soft rose gradient banner and elevated initials avatar */}
+        <header className={styles.heroCard}>
+          {/* Decorative soft rose gradient strip along the top edge of the hero card */}
+          <div className={styles.heroBanner} aria-hidden="true" />
 
-          <div className={styles.identity}>
-            <h1 className={styles.title}>{fullName}</h1>
-            <p className={styles.email}>{user?.email}</p>
+          <div className={styles.heroBody}>
+            {/* Circular initials avatar overlapping the banner with a white ring */}
+            <div className={styles.avatar} aria-hidden="true">
+              {initials}
+            </div>
 
-            <div className={styles.badges}>
-              <span
-                className={`${styles.roleBadge} ${
-                  isHost ? styles.roleBadgeHost : styles.roleBadgeGuest
-                }`}
-              >
-                {roleLabel} Account
-              </span>
+            <div className={styles.identity}>
+              <div className={styles.identityTop}>
+                <h1 className={styles.title}>{fullName}</h1>
 
-              {/* Hosts can toggle between Host and Traveller UI modes in the navbar */}
-              {isHost && (
-                <span className={styles.modeBadge}>
-                  {viewMode === "host" ? "Host Mode" : "Traveller Mode"}
-                </span>
-              )}
+                <div className={styles.badges}>
+                  <span
+                    className={`${styles.roleBadge} ${
+                      isHost ? styles.roleBadgeHost : styles.roleBadgeGuest
+                    }`}
+                  >
+                    {roleLabel} Account
+                  </span>
+
+                  {/* Hosts can toggle between Host and Traveller UI modes in the navbar */}
+                  {isHost && (
+                    <span className={styles.modeBadge}>
+                      {viewMode === "host" ? "Host Mode" : "Traveller Mode"}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <p className={styles.email}>{user?.email}</p>
             </div>
           </div>
         </header>
 
-        {/* Activity summary cards reading favourites from Redux and counts from existing APIs */}
-        <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>Activity Summary</h2>
+        {/* Activity Summary card with tinted icon tiles linking to accessible pages */}
+        <section className={styles.card}>
+          <div className={styles.sectionHeader}>
+            <div className={styles.sectionTitleGroup}>
+              <span
+                className={`${styles.sectionIcon} ${styles.sectionIconRose}`}
+                aria-hidden="true"
+              >
+                <HeartIcon className={styles.iconSm} />
+              </span>
+              <h2 className={styles.sectionTitle}>Activity Summary</h2>
+            </div>
+          </div>
+
           <div className={styles.statsGrid}>
-            <div className={styles.statCard}>
-              <span className={styles.statValue}>
-                {favouritesLoaded ? favouritesCount : "..."}
-              </span>
-              <span className={styles.statLabel}>Favourites</span>
-            </div>
+            <ActivityTile
+              to={canBrowseTraveller ? "/favourites" : null}
+              icon={<HeartIcon className={styles.iconMd} />}
+              iconClassName={styles.statIconRose}
+              value={favouritesLoaded ? favouritesCount : "..."}
+              label="Favourites"
+              disabledHint="Switch to Traveller mode"
+            />
 
-            <div className={styles.statCard}>
-              <span className={styles.statValue}>
-                {bookingsCount === null ? "..." : bookingsCount}
-              </span>
-              <span className={styles.statLabel}>Bookings</span>
-            </div>
+            <ActivityTile
+              to={canBrowseTraveller ? "/bookings" : null}
+              icon={<CalendarIcon className={styles.iconMd} />}
+              iconClassName={styles.statIconSky}
+              value={bookingsCount === null ? "..." : bookingsCount}
+              label="Bookings"
+              disabledHint="Switch to Traveller mode"
+            />
 
-            {/* Hosted Homes card is only relevant for host accounts */}
+            {/* Hosted Homes tile is only relevant for host accounts */}
             {isHost && (
-              <div className={styles.statCard}>
-                <span className={styles.statValue}>
-                  {hostedHomesCount === null ? "..." : hostedHomesCount}
-                </span>
-                <span className={styles.statLabel}>Hosted Homes</span>
-              </div>
+              <ActivityTile
+                to={canBrowseHost ? "/host/host-home-list" : null}
+                icon={<HomeIcon className={styles.iconMd} />}
+                iconClassName={styles.statIconEmerald}
+                value={hostedHomesCount === null ? "..." : hostedHomesCount}
+                label="Hosted Homes"
+                disabledHint="Switch to Host mode"
+              />
             )}
           </div>
         </section>
 
-        {/* Account details section: toggles between read-only view and Edit Profile form */}
-        <section className={styles.section}>
+        {/* Account Details card: toggles between icon-decorated rows and Edit Profile form */}
+        <section className={styles.card}>
           <div className={styles.sectionHeader}>
-            <h2 className={styles.sectionTitle}>Account Details</h2>
+            <div className={styles.sectionTitleGroup}>
+              <span
+                className={`${styles.sectionIcon} ${styles.sectionIconSlate}`}
+                aria-hidden="true"
+              >
+                <UserIcon className={styles.iconSm} />
+              </span>
+              <h2 className={styles.sectionTitle}>Account Details</h2>
+            </div>
 
             {/* Hide the toggle button while the edit form is open */}
             {!isEditingProfile && (
@@ -427,7 +558,8 @@ function ProfilePage() {
                 className={styles.secondaryButton}
                 onClick={openEditProfile}
               >
-                Edit Profile
+                <EditIcon className={styles.buttonIcon} />
+                <span>Edit Profile</span>
               </button>
             )}
           </div>
@@ -445,34 +577,43 @@ function ProfilePage() {
               onSubmit={handleSaveProfile}
               noValidate
             >
-              <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel} htmlFor="profile-firstName">
-                  First Name
-                </label>
-                <input
-                  id="profile-firstName"
-                  name="firstName"
-                  type="text"
-                  className={styles.fieldInput}
-                  value={profileForm.firstName}
-                  onChange={handleProfileFieldChange}
-                  required
-                />
-              </div>
+              {/* Side-by-side First/Last Name grid on >= 480px; stacks on narrow phones */}
+              <div className={styles.formRow}>
+                <div className={styles.fieldGroup}>
+                  <label
+                    className={styles.fieldLabel}
+                    htmlFor="profile-firstName"
+                  >
+                    First Name
+                  </label>
+                  <input
+                    id="profile-firstName"
+                    name="firstName"
+                    type="text"
+                    className={styles.fieldInput}
+                    value={profileForm.firstName}
+                    onChange={handleProfileFieldChange}
+                    required
+                  />
+                </div>
 
-              <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel} htmlFor="profile-lastName">
-                  Last Name
-                </label>
-                <input
-                  id="profile-lastName"
-                  name="lastName"
-                  type="text"
-                  className={styles.fieldInput}
-                  value={profileForm.lastName}
-                  onChange={handleProfileFieldChange}
-                  required
-                />
+                <div className={styles.fieldGroup}>
+                  <label
+                    className={styles.fieldLabel}
+                    htmlFor="profile-lastName"
+                  >
+                    Last Name
+                  </label>
+                  <input
+                    id="profile-lastName"
+                    name="lastName"
+                    type="text"
+                    className={styles.fieldInput}
+                    value={profileForm.lastName}
+                    onChange={handleProfileFieldChange}
+                    required
+                  />
+                </div>
               </div>
 
               <div className={styles.fieldGroup}>
@@ -535,41 +676,86 @@ function ProfilePage() {
           ) : (
             <dl className={styles.detailsList}>
               <div className={styles.detailRow}>
-                <dt className={styles.detailLabel}>First Name</dt>
+                <dt className={styles.detailLabelGroup}>
+                  <span className={styles.detailIconBox} aria-hidden="true">
+                    <UserIcon className={styles.iconSm} />
+                  </span>
+                  <span className={styles.detailLabel}>First Name</span>
+                </dt>
                 <dd className={styles.detailValue}>
                   {user?.firstName || "Not provided"}
                 </dd>
               </div>
+
               <div className={styles.detailRow}>
-                <dt className={styles.detailLabel}>Last Name</dt>
+                <dt className={styles.detailLabelGroup}>
+                  <span className={styles.detailIconBox} aria-hidden="true">
+                    <UserIcon className={styles.iconSm} />
+                  </span>
+                  <span className={styles.detailLabel}>Last Name</span>
+                </dt>
                 <dd className={styles.detailValue}>
                   {user?.lastName || "Not provided"}
                 </dd>
               </div>
+
               <div className={styles.detailRow}>
-                <dt className={styles.detailLabel}>Email</dt>
+                <dt className={styles.detailLabelGroup}>
+                  <span className={styles.detailIconBox} aria-hidden="true">
+                    <MailIcon className={styles.iconSm} />
+                  </span>
+                  <span className={styles.detailLabel}>Email</span>
+                </dt>
                 <dd className={styles.detailValue}>
                   {user?.email || "Not provided"}
                 </dd>
               </div>
+
               <div className={styles.detailRow}>
-                <dt className={styles.detailLabel}>Phone Number</dt>
+                <dt className={styles.detailLabelGroup}>
+                  <span className={styles.detailIconBox} aria-hidden="true">
+                    <PhoneIcon className={styles.iconSm} />
+                  </span>
+                  <span className={styles.detailLabel}>Phone Number</span>
+                </dt>
                 <dd className={styles.detailValue}>
                   {user?.phone || "Not provided"}
                 </dd>
               </div>
+
               <div className={styles.detailRow}>
-                <dt className={styles.detailLabel}>Account Role</dt>
-                <dd className={styles.detailValue}>{roleLabel}</dd>
+                <dt className={styles.detailLabelGroup}>
+                  <span className={styles.detailIconBox} aria-hidden="true">
+                    <ProfileIcon className={styles.iconSm} />
+                  </span>
+                  <span className={styles.detailLabel}>Account Role</span>
+                </dt>
+                <dd className={styles.detailValue}>
+                  <span
+                    className={`${styles.roleBadge} ${
+                      isHost ? styles.roleBadgeHost : styles.roleBadgeGuest
+                    }`}
+                  >
+                    {roleLabel}
+                  </span>
+                </dd>
               </div>
             </dl>
           )}
         </section>
 
-        {/* Security section: toggles a Change Password form calling PATCH /api/auth/password */}
-        <section className={styles.section}>
+        {/* Security card: toggles a Change Password form calling PATCH /api/auth/password */}
+        <section className={styles.card}>
           <div className={styles.sectionHeader}>
-            <h2 className={styles.sectionTitle}>Security</h2>
+            <div className={styles.sectionTitleGroup}>
+              <span
+                className={`${styles.sectionIcon} ${styles.sectionIconSlate}`}
+                aria-hidden="true"
+              >
+                <LockIcon className={styles.iconSm} />
+              </span>
+              <h2 className={styles.sectionTitle}>Security</h2>
+            </div>
 
             {/* Hide the toggle button while the password form is open */}
             {!isChangingPassword && (
@@ -578,7 +764,8 @@ function ProfilePage() {
                 className={styles.secondaryButton}
                 onClick={openChangePassword}
               >
-                Change Password
+                <LockIcon className={styles.buttonIcon} />
+                <span>Change Password</span>
               </button>
             )}
           </div>
@@ -615,43 +802,46 @@ function ProfilePage() {
                 />
               </div>
 
-              <div className={styles.fieldGroup}>
-                <label
-                  className={styles.fieldLabel}
-                  htmlFor="profile-newPassword"
-                >
-                  New Password
-                </label>
-                <input
-                  id="profile-newPassword"
-                  name="newPassword"
-                  type="password"
-                  autoComplete="new-password"
-                  placeholder="At least 5 characters"
-                  className={styles.fieldInput}
-                  value={passwordForm.newPassword}
-                  onChange={handlePasswordFieldChange}
-                  required
-                />
-              </div>
+              {/* Keep new password and confirmation aligned cleanly on wider screens */}
+              <div className={styles.formRow}>
+                <div className={styles.fieldGroup}>
+                  <label
+                    className={styles.fieldLabel}
+                    htmlFor="profile-newPassword"
+                  >
+                    New Password
+                  </label>
+                  <input
+                    id="profile-newPassword"
+                    name="newPassword"
+                    type="password"
+                    autoComplete="new-password"
+                    placeholder="At least 5 characters"
+                    className={styles.fieldInput}
+                    value={passwordForm.newPassword}
+                    onChange={handlePasswordFieldChange}
+                    required
+                  />
+                </div>
 
-              <div className={styles.fieldGroup}>
-                <label
-                  className={styles.fieldLabel}
-                  htmlFor="profile-confirmNewPassword"
-                >
-                  Confirm New Password
-                </label>
-                <input
-                  id="profile-confirmNewPassword"
-                  name="confirmNewPassword"
-                  type="password"
-                  autoComplete="new-password"
-                  className={styles.fieldInput}
-                  value={passwordForm.confirmNewPassword}
-                  onChange={handlePasswordFieldChange}
-                  required
-                />
+                <div className={styles.fieldGroup}>
+                  <label
+                    className={styles.fieldLabel}
+                    htmlFor="profile-confirmNewPassword"
+                  >
+                    Confirm New Password
+                  </label>
+                  <input
+                    id="profile-confirmNewPassword"
+                    name="confirmNewPassword"
+                    type="password"
+                    autoComplete="new-password"
+                    className={styles.fieldInput}
+                    value={passwordForm.confirmNewPassword}
+                    onChange={handlePasswordFieldChange}
+                    required
+                  />
+                </div>
               </div>
 
               {/* Inline error banner shown if validation or the API call fails */}
@@ -681,14 +871,31 @@ function ProfilePage() {
             </form>
           ) : (
             <p className={styles.sectionHint}>
-              Update your password to keep your account secure.
+              Update your password regularly to keep your StayNest account
+              secure.
             </p>
           )}
         </section>
 
-        {/* Account actions section holding Become a Host (guests only) and Logout */}
-        <div className={styles.actions}>
-          {isGuest && (
+        {/* Soft rose promo banner card inviting guest accounts to start hosting */}
+        {isGuest && (
+          <section className={styles.promoCard}>
+            <div className={styles.promoContent}>
+              <span className={styles.promoIcon} aria-hidden="true">
+                <HomeIcon className={styles.iconLg} />
+              </span>
+
+              <div>
+                <h2 className={styles.promoTitle}>
+                  Share your space on StayNest
+                </h2>
+                <p className={styles.promoText}>
+                  Upgrade to a Host account to list homes, manage bookings, and
+                  switch back to Traveller mode anytime.
+                </p>
+              </div>
+            </div>
+
             <button
               type="button"
               className={styles.becomeHostButton}
@@ -696,7 +903,17 @@ function ProfilePage() {
             >
               Become a Host
             </button>
-          )}
+          </section>
+        )}
+
+        {/* Dedicated bottom card keeping the Logout action clearly separated */}
+        <section className={styles.actionsCard}>
+          <div>
+            <h2 className={styles.actionsTitle}>Sign out</h2>
+            <p className={styles.actionsText}>
+              End your current session on this device.
+            </p>
+          </div>
 
           <button
             type="button"
@@ -704,9 +921,11 @@ function ProfilePage() {
             onClick={handleLogout}
             disabled={loggingOut}
           >
-            {loggingOut ? "Logging out..." : "Logout"}
+            {/* Horizontally flip LoginIcon so the arrow points outward for Logout */}
+            <LoginIcon className={styles.logoutIcon} />
+            <span>{loggingOut ? "Logging out..." : "Logout"}</span>
           </button>
-        </div>
+        </section>
       </div>
 
       {/* Confirmation dialog shown before upgrading a guest account to a host account */}
@@ -715,11 +934,20 @@ function ProfilePage() {
           {/* Stop click events from bubbling to the backdrop so clicking inside keeps it open */}
           <div
             className={styles.modalCard}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="become-host-title"
             onClick={(e) => e.stopPropagation()}
           >
-            <h2 id="become-host-title" className={styles.modalTitle}>
-              Become a Host
-            </h2>
+            <div className={styles.modalHeader}>
+              <span className={styles.modalIcon} aria-hidden="true">
+                <HomeIcon className={styles.iconMd} />
+              </span>
+              <h2 id="become-host-title" className={styles.modalTitle}>
+                Become a Host
+              </h2>
+            </div>
+
             <p className={styles.modalText}>
               Switch your account to a Host account? You&apos;ll be able to list
               homes and manage bookings, and you can switch back to Traveller

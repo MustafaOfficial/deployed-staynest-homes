@@ -1,62 +1,112 @@
-/* Centered page container keeping the profile card readable across mobile and desktop */
+/* Centered page container keeping the profile dashboard readable across mobile and desktop */
 .main {
-  max-width: 42rem;
+  max-width: 44rem;
   margin: 0 auto;
   padding: 2rem 1rem;
 }
 
-/* White rounded card matching the look of ReservePage and Form pages */
+/* Vertical stack spacing each dashboard card evenly */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* White rounded card shared across dashboard sections */
 .card {
   background-color: #ffffff;
   padding: 1.5rem;
   border-radius: 1rem;
-  border: 1px solid var(--slate-100);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  border: 1px solid var(--slate-200);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
 }
 
 @media (min-width: 640px) {
   .card {
-    padding: 2rem;
+    padding: 1.75rem 2rem;
   }
 }
 
-/* Profile header row combining the initials avatar, full name, email, and role badges */
-.header {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding-bottom: 1.5rem;
-  margin-bottom: 1.5rem;
-  border-bottom: 1px solid var(--slate-100);
+/* Dedicated top hero card; overflow: hidden clips the gradient banner to the card radius */
+.heroCard {
+  background-color: #ffffff;
+  border-radius: 1rem;
+  border: 1px solid var(--slate-200);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  overflow: hidden;
 }
 
-/* Circular rose-tinted avatar holding the user's initials */
+/* Soft rose gradient strip spanning the top of the hero card */
+.heroBanner {
+  height: 4.75rem;
+  background: linear-gradient(
+    135deg,
+    var(--rose-100) 0%,
+    var(--rose-50) 55%,
+    #fff7f8 100%
+  );
+  border-bottom: 1px solid var(--rose-100);
+}
+
+/* Hero content row below the banner; overlaps the banner via the avatar's negative top margin */
+.heroBody {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.875rem;
+  padding: 0 1.5rem 1.5rem;
+}
+
+@media (min-width: 480px) {
+  .heroBody {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 1.25rem;
+    padding: 0 2rem 1.75rem;
+  }
+}
+
+/* Elevated circular rose avatar overlapping the bottom edge of the hero banner */
 .avatar {
-  width: 3.75rem;
-  height: 3.75rem;
+  width: 4.75rem;
+  height: 4.75rem;
+  margin-top: -2.375rem;
   border-radius: 9999px;
+  border: 4px solid #ffffff;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--rose-100);
-  color: var(--rose-700);
-  font-size: 1.25rem;
+  background: linear-gradient(135deg, var(--rose-600), var(--rose-400));
+  color: #ffffff;
+  font-size: 1.5rem;
   font-weight: 800;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.03em;
+  box-shadow: 0 6px 14px rgba(225, 29, 72, 0.22);
 }
 
 /* Identity text wrapper (min-width: 0 lets long email addresses wrap inside flex) */
 .identity {
   min-width: 0;
+  flex: 1;
+}
+
+/* Places the user's full name alongside role/mode pills, wrapping cleanly on narrow screens */
+.identityTop {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.2rem;
 }
 
 /* User's full name heading */
 .title {
   font-size: 1.5rem;
+  line-height: 1.25;
   font-weight: 800;
   color: var(--slate-900);
-  margin-bottom: 0.125rem;
+  letter-spacing: -0.015em;
 }
 
 /* Secondary email line directly under the user's name */
@@ -64,14 +114,13 @@
   font-size: 0.9rem;
   color: var(--slate-500);
   word-break: break-word;
-  margin-bottom: 0.5rem;
 }
 
 /* Wrapping row for the account role badge and optional Host/Traveller mode pill */
 .badges {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.45rem;
 }
 
 /* Shared pill styling for role and mode indicators */
@@ -79,10 +128,11 @@
 .modeBadge {
   display: inline-flex;
   align-items: center;
-  padding: 0.2rem 0.65rem;
+  padding: 0.22rem 0.7rem;
   border-radius: 9999px;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 700;
+  letter-spacing: 0.01em;
   border: 1px solid transparent;
 }
 
@@ -107,33 +157,75 @@
   border-color: var(--slate-200);
 }
 
-/* Reusable stacked section block separated by a light horizontal divider */
-.section {
-  padding-bottom: 1.5rem;
-  margin-bottom: 1.5rem;
-  border-bottom: 1px solid var(--slate-100);
+/* Shared SVG icon sizing helpers */
+.iconSm {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
 }
 
-/* Section header row aligning the heading with its Edit / Change toggle button */
+.iconMd {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+}
+
+.iconLg {
+  width: 1.4rem;
+  height: 1.4rem;
+  flex-shrink: 0;
+}
+
+.buttonIcon {
+  width: 0.95rem;
+  height: 0.95rem;
+  flex-shrink: 0;
+}
+
+/* Section header row aligning the icon + heading with its Edit / Change toggle button */
 .sectionHeader {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
   flex-wrap: wrap;
-  margin-bottom: 0.875rem;
+  margin-bottom: 1rem;
 }
 
-/* Section heading (bottom margin removed when paired inside .sectionHeader) */
+/* Pairs a small rounded icon badge with the section heading */
+.sectionTitleGroup {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+/* Small square rounded badge wrapping each section header icon */
+.sectionIcon {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.625rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sectionIconRose {
+  background-color: var(--rose-50);
+  color: var(--rose-600);
+}
+
+.sectionIconSlate {
+  background-color: var(--slate-100);
+  color: var(--slate-600);
+}
+
+/* Section heading */
 .sectionTitle {
-  font-size: 1rem;
+  font-size: 1.05rem;
   font-weight: 700;
   color: var(--slate-900);
-  margin-bottom: 0.875rem;
-}
-
-.sectionHeader .sectionTitle {
-  margin-bottom: 0;
+  margin: 0;
 }
 
 /* Helper copy shown in collapsed sections like Security */
@@ -144,52 +236,137 @@
 
 /* Compact neutral outline button used for "Edit Profile" and "Change Password" toggles */
 .secondaryButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   padding: 0.45rem 0.9rem;
   border-radius: 0.625rem;
-  border: 1px solid var(--slate-300);
+  border: 1px solid var(--slate-200);
   background-color: #ffffff;
   color: var(--slate-800);
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 150ms ease;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 
 .secondaryButton:hover {
-  background-color: var(--slate-100);
+  background-color: var(--slate-50);
+  border-color: var(--slate-300);
 }
 
 /* Responsive grid laying out Favourites, Bookings, and Hosted Homes summary cards */
 .statsGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 0.875rem;
 }
 
-/* Individual activity stat tile */
+/* Base activity stat tile */
 .statCard {
   background-color: var(--slate-50);
   border: 1px solid var(--slate-200);
-  border-radius: 0.75rem;
-  padding: 0.875rem 1rem;
+  border-radius: 0.875rem;
+  padding: 1rem 1.125rem;
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: 0.25rem;
+  height: 100%;
+  transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+/* Interactive state for tiles wrapped in <Link> */
+.statCardLink {
+  background-color: #ffffff;
+  cursor: pointer;
+}
+
+.statCardLink:hover {
+  border-color: var(--rose-400);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.06);
+}
+
+.statCardLink:hover .statChevron {
+  color: var(--rose-600);
+  transform: rotate(180deg) translateX(-2px);
+}
+
+.statCardLink:focus-visible {
+  outline: none;
+  border-color: var(--rose-600);
+  box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.16);
+}
+
+/* Slightly softened styling for tiles that are inactive in the current UI mode */
+.statCardMuted {
+  opacity: 0.85;
+}
+
+/* Top row placing the tinted icon badge on the left and optional chevron on the right */
+.statTopRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+/* Square tinted icon container inside each activity tile */
+.statIcon {
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 0.7rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.statIconRose {
+  background-color: var(--rose-50);
+  color: var(--rose-600);
+}
+
+.statIconSky {
+  background-color: #e0f2fe;
+  color: #0284c7;
+}
+
+.statIconEmerald {
+  background-color: #d1fae5;
+  color: #059669;
+}
+
+/* Reuses ChevronLeftIcon rotated 180deg to indicate a clickable tile */
+.statChevron {
+  width: 1rem;
+  height: 1rem;
+  color: var(--slate-400);
+  transform: rotate(180deg);
+  transition: transform 150ms ease, color 150ms ease;
 }
 
 /* Large numeric stat value */
 .statValue {
-  font-size: 1.375rem;
+  font-size: 1.625rem;
   font-weight: 800;
   color: var(--slate-900);
-  line-height: 1.2;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
 }
 
 /* Descriptive caption underneath each stat value */
 .statLabel {
-  font-size: 0.8rem;
+  font-size: 0.825rem;
   font-weight: 600;
-  color: var(--slate-500);
+  color: var(--slate-600);
+}
+
+/* Subtle note shown on non-clickable tiles explaining how to open them */
+.statHint {
+  font-size: 0.72rem;
+  color: var(--slate-400);
+  margin-top: 0.1rem;
 }
 
 /* Read-only account details definition list */
@@ -202,9 +379,13 @@
 .detailRow {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
-  padding: 0.65rem 0;
+  gap: 0.25rem;
+  padding: 0.75rem 0;
   border-bottom: 1px solid var(--slate-100);
+}
+
+.detailRow:first-child {
+  padding-top: 0.25rem;
 }
 
 .detailRow:last-child {
@@ -221,6 +402,27 @@
   }
 }
 
+/* Groups the row icon badge beside the muted field label */
+.detailLabelGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+/* Soft slate square holding each account detail row icon */
+.detailIconBox {
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--slate-50);
+  border: 1px solid var(--slate-100);
+  color: var(--slate-500);
+  flex-shrink: 0;
+}
+
 /* Muted field label in the account details list */
 .detailLabel {
   font-size: 0.85rem;
@@ -234,6 +436,14 @@
   font-weight: 600;
   color: var(--slate-900);
   word-break: break-word;
+  padding-left: 2.525rem;
+}
+
+@media (min-width: 480px) {
+  .detailValue {
+    padding-left: 0;
+    text-align: right;
+  }
 }
 
 /* Stacked layout for the inline Edit Profile and Change Password forms */
@@ -241,6 +451,19 @@
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
+}
+
+/* Two-column grid used for First/Last Name and New/Confirm Password fields */
+.formRow {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.9rem;
+}
+
+@media (min-width: 480px) {
+  .formRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* Vertical group pairing a form label, input control, and optional helper note */
@@ -260,7 +483,7 @@
 /* Full-width text/email/tel/password input matching the StayNest palette */
 .fieldInput {
   width: 100%;
-  padding: 0.6rem 0.8rem;
+  padding: 0.625rem 0.85rem;
   border-radius: 0.625rem;
   border: 1px solid var(--slate-300);
   background-color: #ffffff;
@@ -303,8 +526,8 @@
   color: var(--red-600);
   background-color: var(--red-50);
   border: 1px solid var(--red-200);
-  border-radius: 0.5rem;
-  padding: 0.5rem 0.75rem;
+  border-radius: 0.625rem;
+  padding: 0.55rem 0.85rem;
 }
 
 /* Inline green confirmation banner shown after saving profile or password changes */
@@ -313,53 +536,144 @@
   color: #166534;
   background-color: #f0fdf4;
   border: 1px solid #bbf7d0;
-  border-radius: 0.5rem;
-  padding: 0.5rem 0.75rem;
-  margin-bottom: 0.875rem;
+  border-radius: 0.625rem;
+  padding: 0.55rem 0.85rem;
+  margin-bottom: 0.9rem;
 }
 
-/* Row holding account actions (Become a Host for guests and Logout);
-   top border is omitted because the .section above already provides the divider */
-.actions {
+/* Soft rose promo banner card inviting guest accounts to upgrade to Host */
+.promoCard {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  padding-top: 0.25rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.125rem;
+  padding: 1.5rem;
+  border-radius: 1rem;
+  border: 1px solid var(--rose-100);
+  background: linear-gradient(135deg, var(--rose-50) 0%, #ffffff 78%);
+  box-shadow: 0 1px 3px rgba(225, 29, 72, 0.06);
+}
+
+@media (min-width: 640px) {
+  .promoCard {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.5rem 2rem;
+  }
+}
+
+/* Left side of the promo banner pairing the HomeIcon badge with headline + copy */
+.promoContent {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+}
+
+/* Rounded rose icon badge inside the Become a Host promo banner */
+.promoIcon {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.8rem;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #ffffff;
+  border: 1px solid var(--rose-100);
+  color: var(--rose-600);
+  box-shadow: 0 2px 6px rgba(225, 29, 72, 0.08);
+}
+
+.promoTitle {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--slate-900);
+  margin-bottom: 0.2rem;
+}
+
+.promoText {
+  font-size: 0.875rem;
+  color: var(--slate-600);
+  line-height: 1.45;
+  max-width: 26rem;
 }
 
 /* Primary rose button for guests to open the "Become a Host" confirmation dialog */
 .becomeHostButton {
-  padding: 0.625rem 1.25rem;
+  padding: 0.65rem 1.25rem;
   border-radius: 0.75rem;
   border: 1px solid var(--rose-600);
   background-color: var(--rose-600);
   color: #ffffff;
   font-size: 0.9rem;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
-  transition: background-color 150ms ease, border-color 150ms ease;
+  flex-shrink: 0;
+  box-shadow: 0 4px 10px rgba(225, 29, 72, 0.18);
+  transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
 }
 
 .becomeHostButton:hover:not(:disabled) {
   background-color: var(--rose-700);
   border-color: var(--rose-700);
+  transform: translateY(-1px);
+}
+
+/* Bottom card separating the Logout button cleanly from account settings */
+.actionsCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.875rem;
+  background-color: #ffffff;
+  padding: 1.25rem 1.5rem;
+  border-radius: 1rem;
+  border: 1px solid var(--slate-200);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+@media (min-width: 480px) {
+  .actionsCard {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 2rem;
+  }
+}
+
+.actionsTitle {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--slate-900);
+}
+
+.actionsText {
+  font-size: 0.825rem;
+  color: var(--slate-500);
 }
 
 /* Red-tinted Logout button matching the cancelButton palette in BookingsPage.module.css */
 .logoutButton {
-  padding: 0.625rem 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1.15rem;
   border-radius: 0.75rem;
   border: 1px solid var(--red-200);
   background-color: var(--red-50);
   color: var(--red-600);
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
-  transition: background-color 150ms ease;
+  transition: background-color 150ms ease, border-color 150ms ease;
 }
 
 .logoutButton:hover:not(:disabled) {
   background-color: #fee2e2;
+  border-color: #fca5a5;
 }
 
 .logoutButton:disabled {
@@ -367,11 +681,20 @@
   cursor: not-allowed;
 }
 
+/* Flips LoginIcon horizontally so it reads as an outward sign-out icon */
+.logoutIcon {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  transform: scaleX(-1);
+}
+
 /* Full-screen translucent dark overlay centering the confirmation dialog */
 .modalBackdrop {
   position: fixed;
   inset: 0;
   background-color: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(2px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -379,23 +702,43 @@
   z-index: 1000;
 }
 
-/* White rounded dialog card matching the main profile card aesthetic */
+/* White rounded dialog card matching the main profile cards */
 .modalCard {
   width: 100%;
   max-width: 26rem;
   background-color: #ffffff;
   border-radius: 1rem;
   padding: 1.5rem;
-  border: 1px solid var(--slate-100);
-  box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.15);
+  border: 1px solid var(--slate-200);
+  box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.16);
+}
+
+/* Header row pairing a rose icon badge with the dialog title */
+.modalHeader {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.modalIcon {
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 0.7rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--rose-50);
+  color: var(--rose-600);
+  flex-shrink: 0;
 }
 
 /* Dialog heading */
 .modalTitle {
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   font-weight: 800;
   color: var(--slate-900);
-  margin-bottom: 0.5rem;
+  margin: 0;
 }
 
 /* Dialog explanation copy */
@@ -412,8 +755,8 @@
   color: var(--red-600);
   background-color: var(--red-50);
   border: 1px solid var(--red-200);
-  border-radius: 0.5rem;
-  padding: 0.5rem 0.75rem;
+  border-radius: 0.625rem;
+  padding: 0.55rem 0.85rem;
   margin-bottom: 1rem;
 }
 
